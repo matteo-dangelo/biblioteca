@@ -1,0 +1,148 @@
+/* Biblioteca MDA, pagina di lettura.
+   Misure e colori vengono dal progetto approvato (progetto/tela/build.py, riga A, "reading"). */
+
+/* ------------------------------------------------------------ barra di legno */
+.barra {
+  position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: var(--barra);
+  padding-top: env(safe-area-inset-top, 0px);
+  box-shadow: inset 0 -3px 4px rgba(0,0,0,0.55), 0 3px 8px rgba(60,35,10,0.45);
+  transition: transform 0.26s cubic-bezier(0.3, 0, 0.2, 1);
+}
+body.barra-via .barra { transform: translateY(calc(-100% - 14px)); }
+.barra-dentro {
+  box-sizing: border-box; height: var(--barra); margin: 0 auto; padding: 0 6px;
+  font-size: var(--corpo); max-width: 38em;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.barra-titolo {
+  flex: 1; min-width: 0; margin-left: 44px; padding: 0 4px; text-align: center;
+  font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--crema);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.barra-comandi { flex: none; display: flex; }
+
+/* ------------------------------------------------------------ carta */
+.pagina {
+  position: relative; box-sizing: border-box; margin: 0 auto;
+  min-height: 100vh; min-height: 100dvh;
+  padding-top: calc(var(--barra) + env(safe-area-inset-top, 0px));
+  font-size: var(--corpo); max-width: 38em;
+  box-shadow: 0 0 44px rgba(0,0,0,0.75);
+}
+.nastro {
+  position: sticky; z-index: 5; top: 54px; display: block; margin: -4px 9px -70px auto;
+  filter: drop-shadow(1px 2px 2px rgba(60,35,10,0.4));
+  transition: top 0.26s cubic-bezier(0.3, 0, 0.2, 1);
+}
+body.barra-via .nastro { top: -6px; }
+
+#testo {
+  box-sizing: border-box; margin: 0 auto; max-width: calc(31em + 2 * var(--margine));
+  --margine: clamp(22px, 8.2vw, 3.5em);
+  padding: 0 var(--margine);
+  font-family: var(--serif); line-height: 1.55;
+  font-kerning: normal; font-variant-ligatures: common-ligatures; text-rendering: optimizeLegibility;
+}
+.capitolo { padding-top: 30px; }
+.capitolo + .capitolo { margin-top: 3.2em; }
+.testata { margin-bottom: 1.26em; }
+.numero { text-align: center; font-weight: 600; font-size: 1.05em; line-height: 1.2; color: var(--rosso); }
+.testata h2 { margin: 4px 0 10px; text-align: center; font-weight: 500; font-size: 1.53em; line-height: 1.17; text-wrap: balance; overflow-wrap: break-word; }
+.fregio { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.fregio i { width: 34px; height: 1px; background: var(--ottone); }
+.fregio b { width: 6px; height: 6px; transform: rotate(45deg); background: var(--ottone); }
+
+#testo p {
+  margin: 0; text-indent: 1.3em;
+  overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3;
+}
+#testo p.primo { text-indent: 0; }
+/* La sillabazione entra solo quando la riga è molto corta (caratteri grandi sul telefono):
+   alla grandezza normale le parole restano intere, come nel progetto approvato. */
+#testo { container-type: inline-size; }
+@container (min-width: 14em) { #testo p { hyphens: manual; -webkit-hyphens: manual; } }
+.stacco { display: flex; justify-content: center; align-items: center; height: 3.1em; }
+.stacco::before { content: ''; width: 6px; height: 6px; transform: rotate(45deg); background: var(--ottone); }
+
+/* Capoversi che non sono testo corrente: lettere, giornali, biglietti, documenti, versi, righe di luogo.
+   Ogni capoverso porta le sue parole (k-lettera, k-apre...): quelli di uno stesso inserto si toccano
+   e fanno un solo riquadro. */
+#testo p[class*="k-"] { text-indent: 0; }
+#testo p.k-lettera, #testo p.k-stampa { padding: 0.26em 1.05em; background: rgba(122, 86, 38, 0.11); }
+#testo p.k-lettera.k-apre, #testo p.k-stampa.k-apre { margin-top: 1.15em; padding-top: 0.9em; border-top: 2px solid var(--rosso); }
+#testo p.k-lettera.k-chiude, #testo p.k-stampa.k-chiude { margin-bottom: 1.15em; padding-bottom: 0.9em; border-bottom: 2px solid var(--rosso); }
+#testo p.k-stampa { background: rgba(43, 33, 24, 0.075); font-size: 0.92em; line-height: 1.45; }
+#testo p.k-stampa.k-apre, #testo p.k-stampa.k-chiude { border-color: var(--inchiostro); border-width: 1.5px; }
+#testo p.k-stampa.k-testata { text-align: center; font-weight: 700; font-size: 1.22em; letter-spacing: 0.06em; padding-bottom: 0.1em; }
+#testo p.k-stampa.k-titolino { margin: 0; padding-top: 0.15em; padding-bottom: 0.35em; font-size: 0.86em; }
+#testo p.k-nota { margin-left: 0.5em; padding: 0.2em 0 0.2em 0.95em; border-left: 2px solid var(--ottone); font-style: italic; }
+#testo p.k-nota em { font-style: normal; }
+#testo p.k-doc { padding: 0.2em 1.3em; }
+#testo p.k-nota.k-apre, #testo p.k-doc.k-apre { margin-top: 1em; }
+#testo p.k-nota.k-chiude, #testo p.k-doc.k-chiude { margin-bottom: 1em; }
+#testo p.k-fine { margin-top: 2.6em; text-align: center; font-style: italic; color: #5A4632; }
+#testo p.k-fine em { font-style: italic; }
+#testo p.k-titolino { margin: 1.7em 0 0.7em; text-align: center; font-variant-caps: all-small-caps; font-weight: 600; letter-spacing: 0.11em; hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
+#testo p.k-titolino2 { margin: 1.3em 0 0.45em; text-align: center; font-style: italic; }
+#testo p.k-versi { margin: 0.75em 0; padding-left: 1.3em; hyphens: manual; -webkit-hyphens: manual; }
+#testo .verso { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+#testo p.k-luogo {
+  margin: 1.25em 0 0.65em; font-family: var(--sans); font-weight: 600; font-size: 0.68em; line-height: 1.5;
+  letter-spacing: 0.17em; text-transform: uppercase; color: var(--rosso); hyphens: manual; -webkit-hyphens: manual;
+}
+.stacco + p.k-luogo, .testata + p.k-luogo { margin-top: 0; }
+#testo p.k-centro { text-align: center; }
+#testo p.k-destra { text-align: right; }
+
+.fine { padding: 3em 0 0; text-align: center; font-family: var(--serif); font-style: italic; color: #5A4632; }
+.fine .fregio { margin-bottom: 0.9em; }
+#fondo { height: 34vh; }
+
+.precedente {
+  display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 14px 44px 0;
+  border: 0; background: none; cursor: pointer; text-align: center;
+  font-family: var(--sans); font-size: 14px; font-weight: 600; color: #6B2A1F;
+}
+
+/* ------------------------------------------------------------ pannelli */
+.velo { position: fixed; z-index: 15; inset: 0; background: rgba(20,10,5,0.5); animation: compare 0.18s ease both; }
+.velo.chiaro { background: transparent; }
+.pannello {
+  position: fixed; z-index: 18; box-sizing: border-box; color: var(--inchiostro);
+  border: 1px solid var(--ottone); box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+  top: calc(var(--barra) + env(safe-area-inset-top, 0px) + 8px); right: max(8px, calc((100vw - 38 * var(--corpo)) / 2 + 8px));
+  animation: scende 0.2s ease both;
+}
+.pannello-corpo { width: min(calc(100vw - 16px), 330px); padding: 10px 8px; display: flex; align-items: center; gap: 6px; }
+.passo {
+  flex: none; width: 48px; height: 48px; border: 0; border-radius: 4px; background: none; cursor: pointer;
+  font-family: var(--serif); font-size: 17px; color: var(--rosso);
+}
+.passo.grande { font-size: 30px; }
+.passo:active { background: rgba(122,33,27,0.1); }
+#corpo-cursore { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--rosso); touch-action: none; cursor: pointer; }
+
+.pannello-indice {
+  bottom: 8px; width: min(calc(100vw - 16px), 400px);
+  overflow-y: auto; overscroll-behavior: contain; padding: 0 0 8px;
+}
+.indice-testa { display: flex; align-items: center; gap: 14px; padding: 16px 16px 14px; border-bottom: 1px solid rgba(143,110,60,0.55); }
+.indice-testa img { flex: none; width: 54px; height: 77px; object-fit: cover; border-radius: 1px 2px 2px 1px; box-shadow: 2px 1px 5px rgba(0,0,0,0.5); }
+.indice-titolo { font-family: var(--serif); font-weight: 500; font-size: 24px; line-height: 1.15; }
+.indice-sotto { margin-top: 3px; font-size: 14px; font-weight: 600; color: #6B2A1F; }
+#indice-lista { list-style: none; margin: 0; padding: 0; }
+#indice-lista button {
+  display: flex; align-items: baseline; gap: 12px; box-sizing: border-box; width: 100%; min-height: 48px;
+  padding: 11px 18px 11px 8px; border: 0; border-bottom: 1px solid rgba(143,110,60,0.28); background: none;
+  text-align: left; cursor: pointer; font-family: var(--serif); font-size: 19px; line-height: 1.3; color: var(--inchiostro);
+}
+#indice-lista li:last-child button { border-bottom: 0; }
+#indice-lista .n { flex: none; width: 2.5em; text-align: right; font-weight: 600; font-size: 15px; color: var(--rosso); }
+#indice-lista button[aria-current="true"] { background: rgba(122,33,27,0.09); box-shadow: inset 4px 0 0 #A3232D; font-weight: 600; }
+#indice-lista button:active { background: rgba(122,33,27,0.14); }
+
+@media (prefers-reduced-motion: reduce) {
+  .barra, .nastro { transition: none; }
+  .velo, .pannello { animation: none; }
+}
+@media print { .barra, .nastro, .precedente, #fondo { display: none; } .pagina { padding-top: 0; box-shadow: none; } }

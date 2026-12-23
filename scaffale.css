@@ -1,0 +1,211 @@
+/* Biblioteca MDA, scaffale e pagina della saga.
+   Misure e colori vengono dal progetto approvato (progetto/tela/build.py, riga A: "library", "saga", "long saga"). */
+
+body.v-scaffale, body.v-saga { color: #F1E6D0; }
+
+/* il mobile: fondo scuro, due montanti ai lati */
+.mobile {
+  position: relative; box-sizing: border-box; margin: 0 auto; padding: 0 10px;
+  max-width: 1180px; min-height: 100vh; min-height: 100dvh;
+  background: #1A0F09; box-shadow: 0 0 60px rgba(0,0,0,0.85);
+  display: flex; flex-direction: column;
+  /* misure dei libri sullo scaffale: tomo di fronte e dorsi */
+  --tw: 72px; --th: 102px; --sw: 13px; --st: 8px;
+}
+.montante { position: absolute; z-index: 3; top: 0; bottom: 0; width: 10px; }
+.montante.sx { left: 0; box-shadow: inset -2px 0 3px rgba(0,0,0,0.55), 2px 0 4px rgba(0,0,0,0.5); }
+.montante.dx { right: 0; box-shadow: inset 2px 0 3px rgba(0,0,0,0.55), -2px 0 4px rgba(0,0,0,0.5); }
+
+.cornice {
+  position: relative; z-index: 2; flex: none; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 2px 0 rgba(255,220,170,0.35), inset 0 -4px 6px rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.6);
+}
+#vista-saga .cornice { position: sticky; top: 0; z-index: 4; }
+.cornice .indietro { position: absolute; left: 0; top: 10px; }
+.targa {
+  margin: 0; border-radius: 2px;
+  background: linear-gradient(180deg, #EBD39C 0%, #CBAA69 45%, #A6824A 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(0,0,0,0.35), 0 2px 3px rgba(0,0,0,0.55);
+  font-family: var(--serif); font-weight: 600; letter-spacing: 0.03em; color: #2A1B10;
+  text-shadow: 0 1px 0 rgba(255,240,200,0.5);
+}
+.targa.grande { padding: 5px 22px; font-size: 21px; line-height: 25px; }
+.targa.media { padding: 4px 16px; font-size: 16px; line-height: 20px; }
+.targa.piccola { padding: 3px 12px; font-size: 15px; line-height: 19px; }
+
+#scaffale-corpo, #saga-corpo { flex: 1 0 auto; display: flex; flex-direction: column; }
+.zoccolo { flex: none; height: 44px; box-shadow: inset 0 3px 5px rgba(0,0,0,0.6); }
+.zoccolo.alto { height: 56px; }
+
+/* colori per universo: l'oro dei dorsi e l'accento della scheda */
+.u-a { --oro: #E2C078; --accento: #6B2A1F; --bottone: #5A1A15; }
+.u-h { --oro: #D9B45F; --accento: #1F5138; --bottone: #1F4A35; }
+.u-f { --oro: #F4C92F; --accento: #1E3F73; --bottone: #1D3A6B; }
+.u-s { --oro: #D8D2C4; --accento: #2B2B33; --bottone: #26262E; }
+
+/* ------------------------------------------------------------ pezzi dello scaffale */
+.binario {
+  flex: none; height: 46px; padding: 0 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: inset 0 1px 0 rgba(255,220,170,0.25), inset 0 -3px 4px rgba(0,0,0,0.6);
+}
+.binario .conto { font-family: var(--serif); font-size: 15px; color: #EBD39C; }
+
+.fondo {
+  position: relative; flex: none; box-sizing: border-box; height: calc(var(--th) + 22px); padding: 0 12px;
+  display: flex; align-items: flex-end; gap: 10px;
+  box-shadow: inset 0 16px 18px -6px rgba(0,0,0,0.8), inset 10px 0 12px -8px rgba(0,0,0,0.6), inset -10px 0 12px -8px rgba(0,0,0,0.6);
+}
+.asse {
+  position: relative; z-index: 1; flex: none; box-sizing: border-box; min-height: 38px; padding: 3px 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,220,170,0.4), inset 0 -2px 3px rgba(0,0,0,0.5), 0 7px 9px rgba(0,0,0,0.6);
+}
+.asse.sottile { min-height: 0; height: 16px; padding: 0; }
+
+.saga, .volume, .riprendi-tomo { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; color: inherit; }
+.saga { flex: none; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; gap: 1px; }
+.metro { position: absolute; visibility: hidden; left: 0; top: 0; display: flex; gap: 4px; pointer-events: none; }
+.metro .etichetta { white-space: nowrap; min-height: 0; }
+
+.tomo { position: relative; flex: none; display: block; width: var(--tw); height: var(--th); box-shadow: 3px 1px 5px rgba(0,0,0,0.6); border-radius: 1px 2px 2px 1px; background: #2E1711; }
+.tomo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 1px 2px 2px 1px; }
+.tomo::after {
+  content: ''; position: absolute; inset: 0; border-radius: 1px 2px 2px 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0.5) 0, rgba(0,0,0,0) 6%, rgba(255,255,255,0.14) 8%, rgba(0,0,0,0) 13%),
+              linear-gradient(180deg, rgba(255,236,200,0.16), rgba(0,0,0,0) 30%, rgba(0,0,0,0.24));
+}
+
+.dorso {
+  position: relative; flex: none; width: var(--sw); height: var(--th); border-radius: 1px;
+  box-shadow: 1px 0 2px rgba(0,0,0,0.55); background-color: #2E1711;
+  background-image: linear-gradient(90deg, rgba(0,0,0,0.52), rgba(255,255,255,0.12) 32%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.48)), var(--cop, none);
+  background-size: auto, auto 100%; background-position: 0 0, 2% 50%; background-repeat: no-repeat;
+}
+.dorso.sottile { width: var(--st); }
+.dorso::before, .dorso::after, .dorso .filo { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--oro); }
+.dorso::before { top: 8%; }
+.dorso::after { bottom: 8%; }
+.dorso .filo { top: 23.5%; }
+.dorso .num {
+  position: absolute; left: -2px; right: -2px; top: 11.5%; text-align: center;
+  font-family: var(--serif); font-weight: 600; font-size: calc(var(--sw) * 0.62); line-height: 1.25; letter-spacing: -0.03em; color: var(--oro);
+}
+
+.etichetta {
+  flex: none; box-sizing: border-box; min-height: 22px; padding: 2px 3px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: #EADCBC; border: 1px solid #8F6E3C; border-radius: 1px; box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  font-family: var(--serif); font-weight: 500; font-size: 12.5px; line-height: 13px; color: #2A1B10; cursor: pointer;
+  overflow-wrap: break-word;
+}
+
+/* il libro che si sta leggendo, su un ripiano suo, in luce */
+.riprendi { height: 172px; padding: 0 14px; gap: 16px; }
+.riprendi::before, .ripiano-saga .fondo::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.riprendi::before { background: radial-gradient(ellipse 230px 170px at 22% 30%, rgba(255,214,150,0.26), rgba(255,214,150,0) 72%); }
+.riprendi-tomo { position: relative; flex: none; display: block; }
+.riprendi-tomo .tomo { width: 100px; height: 142px; }
+.nastrino { position: absolute; top: -4px; filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.35)); pointer-events: none; }
+.riprendi-tomo .nastrino { left: 74px; }
+.cartiglio {
+  position: relative; flex: 1; min-width: 0; max-width: 520px; align-self: center; box-sizing: border-box; margin: 0; padding: 12px 14px 13px; cursor: pointer;
+  border: 1px solid #8F6E3C; box-shadow: 0 5px 10px rgba(0,0,0,0.6); color: #2A1B10; text-align: left;
+  display: flex; flex-direction: column; gap: 2px; font-family: var(--sans);
+}
+.cartiglio .k { font-size: 13px; font-weight: 600; color: #6B2A1F; }
+.cartiglio .t { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 30px; }
+.cartiglio .s { font-size: 14px; line-height: 19px; }
+.cartiglio .c { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 22px; }
+
+/* ------------------------------------------------------------ pagina della saga */
+.scorrevole { flex: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.scorrevole::-webkit-scrollbar { display: none; }
+.scorrevole > .dentro { width: max-content; min-width: 100%; }
+/* tomo, distanza fra i tomi, etichetta, distanza fra le etichette, margine dell'asse: scelti perché tomo ed etichetta stiano in colonna */
+.ripiano-saga { --vw: 96px; --vh: 136px; --passo: 18px; --ew: 110px; --eg: 4px; --bordo: 5px; }
+.ripiano-saga.piccolo, .ripiano-saga.minimo { --vw: 80px; --vh: 114px; --passo: 14px; --ew: 90px; --eg: 4px; --bordo: 7px; }
+.ripiano-saga .fondo { height: calc(var(--vh) + 28px); justify-content: center; gap: var(--passo); }
+.ripiano-saga .fondo::before { background: radial-gradient(ellipse 300px 150px at 50% 30%, rgba(255,214,150,0.20), rgba(255,214,150,0) 72%); }
+.volume { position: relative; flex: none; display: block; }
+.volume .tomo { width: var(--vw); height: var(--vh); }
+.volume .nastrino { left: calc(var(--vw) - 26px); }
+.asse.volumi { align-items: stretch; justify-content: center; gap: var(--eg); min-height: 46px; padding: 5px var(--bordo); }
+.etichetta-volume {
+  flex: none; box-sizing: border-box; width: var(--ew); padding: 3px 3px 4px;
+  display: flex; flex-direction: column; justify-content: center; text-align: center;
+  background: #EADCBC; border: 1px solid #8F6E3C; border-radius: 1px; box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  color: #2A1B10; font-family: var(--sans); cursor: pointer; overflow-wrap: break-word;
+}
+.etichetta-volume .r1 { font-size: 11.5px; line-height: 14px; }
+.etichetta-volume .r2 { font-family: var(--serif); font-weight: 600; font-size: 13.5px; line-height: 15px; }
+
+.sotto { flex: 1 0 auto; padding: 20px 8px 22px; box-shadow: inset 0 16px 18px -6px rgba(0,0,0,0.8), inset 10px 0 12px -8px rgba(0,0,0,0.6), inset -10px 0 12px -8px rgba(0,0,0,0.6); }
+.scheda {
+  box-sizing: border-box; max-width: 660px; margin: 0 auto; padding: 18px 18px 16px;
+  border: 1px solid #8F6E3C; box-shadow: 0 6px 12px rgba(0,0,0,0.65); color: #2A1B10;
+  display: flex; flex-direction: column; font-family: var(--sans);
+}
+.scheda h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 36px; line-height: 38px; }
+.scheda .quanti { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--accento); }
+.scheda p { margin: 10px 0 14px; font-family: var(--serif); font-size: 17.5px; line-height: 25px; }
+.scheda .apri {
+  height: 48px; margin-top: 4px; border: 0; border-radius: 3px; background: var(--bottone); color: #F6EBD3; cursor: pointer;
+  font-family: var(--sans); font-size: 16px; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 4px rgba(0,0,0,0.35);
+}
+.scheda .quanti + .apri { margin-top: 14px; }
+.scheda .appendice { margin-top: 12px; font-size: 13px; line-height: 18px; color: #5A4632; }
+
+/* ------------------------------------------------------------ sul PC: libri più grandi, più saghe per ripiano */
+@media (min-width: 900px) {
+  .mobile { --tw: 92px; --th: 130px; --sw: 16px; --st: 10px; padding: 0 14px; }
+  .montante { width: 14px; }
+  .cornice { height: 72px; }
+  .targa.grande { font-size: 25px; line-height: 30px; padding: 6px 28px; }
+  .targa.media { font-size: 18px; line-height: 22px; }
+  .binario { height: 52px; padding: 0 18px; }
+  .targa.piccola, .binario .conto { font-size: 17px; line-height: 21px; }
+  .fondo { padding: 0 18px; gap: 16px; }
+  .asse { padding: 4px 18px; gap: 16px; min-height: 44px; }
+  .etichetta { font-size: 14.5px; line-height: 15.5px; padding: 3px 4px; }
+  .riprendi { height: 190px; padding: 0 22px; gap: 22px; }
+  .ripiano-saga { --vw: 124px; --vh: 176px; --passo: 26px; --ew: 142px; --eg: 8px; --bordo: 9px; }
+  .ripiano-saga.piccolo { --vw: 96px; --vh: 136px; --passo: 18px; --ew: 110px; --eg: 4px; --bordo: 11px; }
+  .ripiano-saga.minimo { --vw: 80px; --vh: 114px; --passo: 14px; --ew: 90px; --eg: 4px; --bordo: 13px; }
+  .ripiano-saga.piccolo .etichetta-volume .r1, .ripiano-saga.minimo .etichetta-volume .r1 { font-size: 11.5px; line-height: 14px; }
+  .ripiano-saga.piccolo .etichetta-volume .r2, .ripiano-saga.minimo .etichetta-volume .r2 { font-size: 13.5px; line-height: 15px; }
+  .etichetta-volume .r1 { font-size: 13px; line-height: 16px; }
+  .etichetta-volume .r2 { font-size: 15.5px; line-height: 18px; }
+  .sotto { padding: 28px 18px 30px; }
+  .scheda { padding: 24px 26px 22px; }
+}
+
+@media (hover: hover) {
+  .saga, .volume, .riprendi-tomo { transition: transform 0.16s ease; }
+  .saga:hover, .volume:hover, .riprendi-tomo:hover { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) { .saga, .volume, .riprendi-tomo { transition: none; } }
+
+/* ------------------------------------------------------------ la chiave e la scorta dei libri */
+.chiave-corpo { flex: 1; display: flex; align-items: center; justify-content: center; padding: 34px 14px 46px; box-shadow: inset 0 8px 14px rgba(0,0,0,0.55); }
+.chiave-scheda {
+  box-sizing: border-box; width: 100%; max-width: 430px; margin: 0; padding: 22px 20px 22px;
+  border: 1px solid #8F6E3C; box-shadow: 0 6px 14px rgba(0,0,0,0.6); color: #2A1B10; font-family: var(--sans);
+}
+.chiave-scheda h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 34px; }
+.chiave-scheda p { margin: 8px 0 16px; font-family: var(--serif); font-size: 17.5px; line-height: 25px; }
+.chiave-scheda label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #6B2A1F; }
+.chiave-scheda input[type="password"] {
+  box-sizing: border-box; width: 100%; height: 48px; padding: 0 12px; border: 1px solid #8F6E3C; border-radius: 2px;
+  background: rgba(255,252,240,0.75); color: #2A1B10; font: 16px/1 var(--sans); letter-spacing: 0.08em;
+}
+.chiave-scheda input[type="password"]:focus { outline: 2px solid #7A211B; outline-offset: 1px; }
+.chiave-scheda .chiave-errore { margin: 10px 0 0; font-family: var(--sans); font-size: 14px; line-height: 20px; font-weight: 600; color: #7A211B; }
+.chiave-scheda button {
+  display: block; width: 100%; margin-top: 16px; padding: 0 16px; height: 48px; border: 0; border-radius: 2px; cursor: pointer;
+  background: #7A211B; color: #F6E9CC; font: 600 16px/1 var(--sans); box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+}
+.chiave-scheda button[disabled] { opacity: 0.6; cursor: default; }
+.scorta { padding: 19px 16px 0; text-align: center; font-family: var(--sans); font-size: 12.5px; line-height: 18px; color: rgba(240,223,180,0.62); }

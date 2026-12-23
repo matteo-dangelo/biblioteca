@@ -1,0 +1,69 @@
+/* Biblioteca MDA, parti comuni: caratteri, colori, legni, carta.
+   Misure e colori vengono dal progetto approvato (progetto/tela/build.py, riga A). */
+
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url(caratteri/eb-garamond-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400 800; font-display: swap;
+  src: url(caratteri/eb-garamond-latin-wght-italic.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url(caratteri/eb-garamond-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400 800; font-display: swap;
+  src: url(caratteri/eb-garamond-latin-ext-wght-italic.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(caratteri/hanken-grotesk-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(caratteri/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+:root {
+  --corpo: 19px;            /* grandezza del testo: la cambia lettura.js */
+  --barra: 58px;
+  --inchiostro: #2B2118;
+  --carta: #EEE3CC;
+  --ottone: #8F6E3C;
+  --rosso: #7A211B;
+  --crema: #F0DFB4;
+  --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #0E0805; }
+/* mentre si legge: niente zoom della pagina né scorrimento laterale, lo zoom è quello dell'app */
+html.in-lettura { touch-action: pan-y; }
+body {
+  margin: 0; overflow-x: clip; background-color: #0E0805;
+  color: var(--inchiostro); font-family: var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+body.v-lettura { background-color: #1A0F09; background-image: url(texture/back.jpg); background-size: 300px auto; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #CBAA69; outline-offset: 2px; }
+
+.tx-rail { background-color: #3A2213; background-image: url(texture/rail.jpg); background-size: 640px 100%; }
+.tx-plank { background-color: #6B4526; background-image: url(texture/plank.jpg); background-size: 640px 100%; }
+.tx-back { background-color: #24150D; background-image: url(texture/back.jpg); background-size: 300px auto; }
+.tx-up { background-color: #5A3A20; background-image: url(texture/upright.jpg); background-size: 100% 640px; }
+.tx-paper { background-color: var(--carta); background-image: url(texture/paper.jpg); background-size: 256px 256px; }
+
+.icona {
+  flex: none; width: 44px; height: 44px; border: 0; border-radius: 4px; background: none; padding: 0;
+  color: var(--crema); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icona.aa { font-family: var(--serif); font-size: 21px; }
+.icona[aria-expanded="true"] { background: rgba(0,0,0,0.28); }
+
+.avviso {
+  position: fixed; z-index: 30; left: 16px; right: 16px; top: 40%; margin: 0 auto; max-width: 420px; box-sizing: border-box;
+  padding: 18px 20px; border: 1px solid var(--ottone); background: var(--carta); box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+  font-size: 16px; line-height: 1.45; text-align: center; color: var(--inchiostro);
+}
+
+
+@keyframes compare { from { opacity: 0; } }
+@keyframes scende { from { opacity: 0; transform: translateY(-8px); } }

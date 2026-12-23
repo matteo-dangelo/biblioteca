@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2B180D">
+<meta name="robots" content="noindex, nofollow">
+<title>Biblioteca MDA</title>
+<meta name="biblioteca-dati" content="cifrati">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="scaffale.css">
+<link rel="stylesheet" href="lettura.css">
+</head>
+<body class="v-scaffale">
+
+<!-- ============================================================ lo scaffale -->
+<div class="vista" id="vista-scaffale">
+  <div class="mobile">
+    <div class="montante sx tx-up" aria-hidden="true"></div>
+    <div class="montante dx tx-up" aria-hidden="true"></div>
+    <header class="cornice tx-plank"><h1 class="targa grande">Biblioteca MDA</h1></header>
+    <main id="scaffale-corpo"></main>
+    <div class="zoccolo alto tx-rail"><div class="scorta" id="scorta" role="status"></div></div>
+  </div>
+</div>
+
+<!-- ============================================================ la chiave (solo sul sito, dove i libri sono cifrati) -->
+<div class="vista" id="vista-chiave" hidden>
+  <div class="mobile">
+    <div class="montante sx tx-up" aria-hidden="true"></div>
+    <div class="montante dx tx-up" aria-hidden="true"></div>
+    <header class="cornice tx-plank"><div class="targa grande">Biblioteca MDA</div></header>
+    <main class="chiave-corpo tx-back">
+      <form class="chiave-scheda tx-paper" id="chiave-modulo" autocomplete="on">
+        <h1>This library is locked</h1>
+        <p>Paste the key to open it. It is asked once on each device.</p>
+        <input type="text" name="username" autocomplete="username" value="Biblioteca MDA" readonly hidden>
+        <label for="chiave-campo">Key</label>
+        <input type="password" id="chiave-campo" name="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <p class="chiave-errore" id="chiave-errore" role="alert" hidden></p>
+        <button type="submit" id="chiave-apri">Open</button>
+      </form>
+    </main>
+    <div class="zoccolo alto tx-rail" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- ============================================================ la saga -->
+<div class="vista" id="vista-saga" hidden>
+  <div class="mobile">
+    <div class="montante sx tx-up" aria-hidden="true"></div>
+    <div class="montante dx tx-up" aria-hidden="true"></div>
+    <header class="cornice tx-plank">
+      <button type="button" class="icona indietro" id="saga-indietro" aria-label="Back to the library">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"></path></svg>
+      </button>
+      <div class="targa media" id="saga-universo"></div>
+    </header>
+    <main id="saga-corpo"></main>
+    <div class="zoccolo tx-rail" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- ============================================================ la lettura -->
+<div class="vista" id="vista-lettura" hidden>
+  <header class="barra tx-rail" id="barra">
+    <div class="barra-dentro">
+      <button type="button" class="icona" id="indietro" aria-label="Back to the books">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"></path></svg>
+      </button>
+      <div class="barra-titolo" id="barra-titolo"></div>
+      <div class="barra-comandi">
+        <button type="button" class="icona aa" id="apri-corpo" aria-label="Text size" aria-expanded="false" aria-controls="pannello-corpo">Aa</button>
+        <button type="button" class="icona" id="apri-indice" aria-label="Chapters" aria-expanded="false" aria-controls="pannello-indice">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="velo" id="velo" hidden></div>
+
+  <div class="pannello pannello-corpo tx-paper" id="pannello-corpo" role="dialog" aria-label="Text size" hidden>
+    <button type="button" class="passo" id="corpo-meno" aria-label="Smaller text">A</button>
+    <input type="range" id="corpo-cursore" min="14" max="46" step="1" aria-label="Text size">
+    <button type="button" class="passo grande" id="corpo-piu" aria-label="Larger text">A</button>
+  </div>
+
+  <nav class="pannello pannello-indice tx-paper" id="pannello-indice" aria-label="Chapters" hidden>
+    <div class="indice-testa">
+      <img id="indice-copertina" alt="" width="54" height="77" hidden>
+      <div>
+        <div class="indice-titolo" id="indice-titolo"></div>
+        <div class="indice-sotto" id="indice-sotto"></div>
+      </div>
+    </div>
+    <ol id="indice-lista"></ol>
+  </nav>
+
+  <main class="pagina tx-paper" id="pagina">
+    <svg class="nastro" aria-hidden="true" width="14" height="74" viewBox="0 0 14 74" fill="#A3232D"><path d="M0 0h14v74l-7-8-7 8z"></path></svg>
+    <button type="button" class="precedente" id="precedente" hidden></button>
+    <article id="testo" lang="en-GB"></article>
+    <div id="fondo"></div>
+  </main>
+</div>
+
+<div class="avviso" id="avviso" role="status" hidden></div>
+
+<script src="deposito.js"></script>
+<script src="scaffale.js"></script>
+<script src="lettura.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
