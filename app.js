@@ -7,6 +7,19 @@
 (function () {
   'use strict';
 
+  // Dopo un aggiornamento dell'app, sw.js ricarica la pagina aggiungendo «?v=...» all'indirizzo.
+  // Qui lo si toglie, e si torna dove si era (saga o libro): sw.js non lo sa, la pagina se l'era segnato.
+  try {
+    var qui = new URL(window.location.href);
+    if (qui.searchParams.has('v')) {
+      qui.searchParams.delete('v');
+      var dove = '';
+      try { dove = window.sessionStorage.getItem('biblioteca.dove') || ''; } catch (e1) { dove = ''; }
+      if (!/^#(saga|leggi)\/[a-z0-9-]+$/.test(dove)) dove = '';
+      window.history.replaceState(null, '', qui.pathname + qui.search + (qui.hash || dove));
+    }
+  } catch (e) { /* l'indirizzo resta com'è: non cambia niente */ }
+
   var $ = function (id) { return document.getElementById(id); };
   var VISTE = ['scaffale', 'saga', 'lettura'];
   var stato = null;          // dove si è: { vista, id, n }   n = quanti passi dentro l'app
@@ -51,6 +64,7 @@
       else quote[chiave(stato)] = window.scrollY;
     }
     stato = s;
+    try { window.sessionStorage.setItem('biblioteca.dove', s.vista === 'scaffale' ? '' : indirizzo(s)); } catch (e) { /* non importa */ }
     clearTimeout(dopoAvviso); $('avviso').hidden = true;      // un avviso non segue da una vista all'altra
     if (daDire) { avvisa(daDire); daDire = ''; }              // salvo quello che spiega perché si è tornati indietro
     VISTE.forEach(function (v) { $('vista-' + v).hidden = v !== s.vista; });

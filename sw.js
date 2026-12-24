@@ -3,7 +3,7 @@
    I libri non passano di qui: li scarica e li conserva la pagina (deposito.js).
    VERSIONE e GUSCIO li scrive strumenti/pubblica.py a ogni pubblicazione: se un file
    dell'app cambia, cambia la versione, e il browser prende da solo i file nuovi. */
-var VERSIONE = '0bbdeeb04ece';
+var VERSIONE = '1b36c0f49da1';
 var GUSCIO = ["./", "app.js", "base.css", "caratteri/eb-garamond-latin-ext-wght-italic.woff2", "caratteri/eb-garamond-latin-ext-wght-normal.woff2", "caratteri/eb-garamond-latin-wght-italic.woff2", "caratteri/eb-garamond-latin-wght-normal.woff2", "caratteri/hanken-grotesk-latin-ext-wght-normal.woff2", "caratteri/hanken-grotesk-latin-wght-normal.woff2", "deposito.js", "icone/icona-180.png", "icone/icona-192.png", "icone/icona-512.png", "icone/icona-maschera-512.png", "lettura.css", "lettura.js", "manifest.webmanifest", "scaffale.css", "scaffale.js", "texture/back.jpg", "texture/paper.jpg", "texture/plank.jpg", "texture/rail.jpg", "texture/upright.jpg"];
 var NOME = 'biblioteca-app-' + VERSIONE;
 
@@ -14,11 +14,35 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
+  var aggiornata = false;
   e.waitUntil(caches.keys().then(function (nomi) {
-    return Promise.all(nomi.filter(function (n) { return n.indexOf('biblioteca-app-') === 0 && n !== NOME; })
-      .map(function (n) { return caches.delete(n); }));
-  }).then(function () { return self.clients.claim(); }));
+    var vecchi = nomi.filter(function (n) { return n.indexOf('biblioteca-app-') === 0 && n !== NOME; });
+    aggiornata = vecchi.length > 0;
+    return Promise.all(vecchi.map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }).then(function () {
+    // Una versione nuova ha preso il posto di una vecchia: le pagine aperte girano ancora con i file
+    // di prima, mentre i libri arrivano già nella forma nuova. Si ricaricano da sole, una volta,
+    // così app e libri vanno sempre insieme. Alla prima installazione non c'è niente da ricaricare.
+    if (aggiornata) ricarica();
+    // senza aspettare: la pagina ricaricata chiede i file a questo stesso programma, che glieli dà
+    // solo a messa in opera finita. Aspettarla qui vorrebbe dire aspettarsi a vicenda, per sempre.
+  }));
 });
+
+function ricarica() {
+  self.clients.matchAll({ type: 'window' }).then(function (pagine) {
+    pagine.forEach(function (p) {
+      // l'indirizzo con «?v=» in più è un indirizzo diverso: così la pagina si ricarica davvero anche
+      // quando è dentro un libro (#leggi/...), dove lo stesso indirizzo non la farebbe ripartire.
+      // app.js toglie poi «?v=» dalla barra e torna al libro che era aperto.
+      try {
+        var u = new URL(p.url);
+        u.searchParams.set('v', VERSIONE);
+        if (p.navigate) p.navigate(u.href).catch(function () {});
+      } catch (x) { /* quella pagina resta com'è fino alla prossima apertura */ }
+    });
+  }).catch(function () {});
+}
 
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);

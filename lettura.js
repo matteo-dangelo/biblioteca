@@ -2,7 +2,10 @@
 
    Che cosa fa:
    - mostra un libro (libro.json, fatto da strumenti/converti.py) a scorrimento verticale,
-     un capitolo dopo l'altro: il capitolo seguente si aggiunge da solo quando ci si avvicina alla fine;
+     un capitolo dopo l'altro: il capitolo seguente e quello precedente si aggiungono da soli quando
+     ci si avvicina, così si scorre in su e in giù per tutto il libro senza fermarsi ai capitoli;
+   - dice a che pagina del PDF si è (in basso), ci porta a una pagina data, e cerca parole nel libro;
+   - il testo non si seleziona; sul telefono un tocco fa comparire o sparire la barra;
    - ingrandisce e rimpicciolisce il testo (due dita, Ctrl + rotella, pannello "Aa"): cambia la
      grandezza dei caratteri e la colonna si ricompone, senza scorrimento laterale;
    - tiene il segnalibro da sola: capitolo, capoverso, punto nel capoverso e le prime parole del
@@ -16,12 +19,14 @@
   var RIGA = 76;                       // px dall'alto: la riga a cui si riferisce il segnalibro
   var CORPO_MIN = 14, CORPO_MAX = 46;  // grandezza del testo, in px
   var AVANTI = 1600;                   // px: sotto questa distanza dalla fine si aggiunge il capitolo dopo
+  var INDIETRO = 1600;                 // px: sotto questa distanza dall'inizio si aggiunge il capitolo prima
   var TENUTI = 4;                      // capitoli tenuti nella pagina mentre si legge di seguito
+  var TROVATI = 200;                   // quanti risultati di una ricerca si elencano
   var CHIAVE = { corpo: 'biblioteca.corpo', segno: 'biblioteca.segno.' };
 
   var $ = function (id) { return document.getElementById(id); };
   var radice = document.documentElement;
-  var testo = $('testo'), fondo = $('fondo'), precedente = $('precedente');
+  var testo = $('testo'), fondo = $('fondo'), folio = $('folio');
   var cursore = $('corpo-cursore');
 
   var libro = null, n = 0;             // il libro e il numero dei capitoli
@@ -38,12 +43,12 @@
   // ------------------------------------------------------------ testo
   // Un capoverso è una stringa. Può cominciare con <k parole>, che dicono che cos'è (lettera, stampa,
   // nota, doc, fine, apre, chiude, testata, titolino, destra, centro, versi, luogo: vedi strumenti/converti.py);
-  // dentro, i soli segni sono <i>, <b>, <s> e <br>.
+  // dentro, i soli segni sono <i>, <b>, <s>, <br> e <n 123>: lì, nel PDF, comincia la pagina 123.
   function specie(b) { var m = /^<k ([^>]*)>/.exec(b); return m ? m[1].split(' ') : []; }
-  function piano(b) { return b.replace(/^<k [^>]*>/, '').replace(/<br>/g, ' ').replace(/<\/?[ibs]>/g, ''); }
+  function piano(b) { return b.replace(/^<k [^>]*>/, '').replace(/<br>/g, ' ').replace(/<\/?[ibs]>|<n \d+>/g, ''); }
 
   function riempi(el, b) {
-    var pezzi = b.replace(/^<k [^>]*>/, '').split(/(<\/?[ibs]>|<br>)/), pila = [el];
+    var pezzi = b.replace(/^<k [^>]*>/, '').split(/(<\/?[ibs]>|<br>|<n \d+>)/), pila = [el];
     for (var i = 0; i < pezzi.length; i++) {
       var p = pezzi[i];
       if (p === '<i>' || p === '<b>' || p === '<s>') {
@@ -53,6 +58,10 @@
         if (pila.length > 1) pila.pop();
       } else if (p === '<br>') {
         pila[pila.length - 1].appendChild(document.createElement('br'));
+      } else if (p.charAt(0) === '<' && p.charAt(1) === 'n') {
+        var segno = document.createElement('span');          // non si vede: segna dove comincia una pagina del PDF
+        segno.className = 'pag'; segno.dataset.n = p.slice(3, -1);
+        pila[pila.length - 1].appendChild(segno);
       } else if (p) {
         pila[pila.length - 1].appendChild(document.createTextNode(p));
       }
@@ -132,38 +141,49 @@
     while (giri++ < 4 && ultimo < n - 1 && fondo.getBoundingClientRect().top < window.innerHeight + AVANTI) aggiungi();
   }
 
-  // Leggendo a lungo i capitoli si accumulano: quelli già letti e lontani si tolgono,
-  // così ricomporre il testo (zoom) resta rapido. Il punto di lettura non si muove.
+  // Sopra: quando ci si avvicina all'inizio dei capitoli in pagina si aggiunge quello prima.
+  // La pagina si allunga verso l'alto e il punto di lettura resta dov'è.
+  function riempiCima() {
+    if (pizzico || primo <= 0 || testo.getBoundingClientRect().top < -INDIETRO) return false;
+    var p = alla(RIGA);
+    primo--;
+    testo.insertBefore(sezione(primo), testo.firstChild);
+    if (p) {
+      var r = p.el.getBoundingClientRect();
+      var d = r.top + p.f * r.height - RIGA;
+      if (Math.abs(d) > 0.5) { window.scrollBy(0, d); ultimoY = window.scrollY; }
+    }
+    return true;
+  }
+
+  // Leggendo a lungo i capitoli si accumulano: quelli lontani dal punto di lettura, sopra o sotto,
+  // si tolgono, così ricomporre il testo (zoom) resta rapido. Il punto di lettura non si muove.
+  // Un capitolo si toglie solo se ne resta abbastanza fra lui e lo schermo: altrimenti tornerebbe subito.
   function sfoltisci() {
     if (pizzico || aperto) return;
-    var p = alla(RIGA), tolto = false;
+    var p = alla(RIGA), tolto = false, caps = testo.getElementsByClassName('capitolo');
     if (!p) return;
-    while (ultimo - primo + 1 > TENUTI && p.c >= primo + 2) {
-      testo.removeChild(testo.querySelector('.capitolo'));
+    while (ultimo - primo + 1 > TENUTI && p.c >= primo + 2 && caps[1].getBoundingClientRect().top < -2 * INDIETRO) {
+      testo.removeChild(caps[0]);
       primo++; tolto = true;
     }
+    while (ultimo - primo + 1 > TENUTI && p.c <= ultimo - 2 &&
+           caps[caps.length - 1].getBoundingClientRect().top > window.innerHeight + 2 * AVANTI) {
+      var chiusa = testo.querySelector('.fine');
+      if (chiusa) testo.removeChild(chiusa);
+      testo.removeChild(caps[caps.length - 1]);
+      ultimo--;
+    }
     if (!tolto) return;
-    aggiornaPrecedente();
     var r = p.el.getBoundingClientRect();
     var d = r.top + p.f * r.height - RIGA;
     if (Math.abs(d) > 0.5) { window.scrollBy(0, d); ultimoY = window.scrollY; }
-  }
-
-  function aggiornaPrecedente() {
-    if (primo > 0) {
-      var cap = libro.capitoli[primo - 1];
-      precedente.textContent = 'Previous chapter: ' + (cap.numero ? cap.numero + '. ' : '') + cap.titolo;
-      precedente.hidden = false;
-    } else {
-      precedente.hidden = true;
-    }
   }
 
   function mostraDa(c) {
     testo.textContent = '';
     primo = c; ultimo = c - 1;
     aggiungi();
-    aggiornaPrecedente();
   }
 
   // ------------------------------------------------------------ posizione
@@ -202,6 +222,68 @@
       salta(window.scrollY + r.top + (f || 0) * r.height - RIGA);
     }
     riempiFondo();
+    riempiCima();
+    aggiornaFolio();
+  }
+
+  // ------------------------------------------------------------ pagine del PDF
+  // I segni <n N> dicono dove comincia ogni pagina. Qui: a che pagina si è, e dove sta una pagina.
+  var pagine = null, folioMostrato = 0;
+  function preparaPagine() {
+    pagine = null; folioMostrato = 0;
+    folio.hidden = true; folio.textContent = '';
+    if (!libro.pagine || !libro.pagine.ultima) return;
+    var dove = {}, inizio = [], corrente = libro.capitoli[0].pagina || libro.pagine.prima, re = /<n (\d+)>/g, m;
+    for (var c = 0; c < n; c++) {
+      var bl = libro.capitoli[c].blocchi, riga = new Array(bl.length);
+      for (var b = 0; b < bl.length; b++) {
+        riga[b] = corrente;
+        if (bl[b].indexOf('<n ') < 0) continue;
+        re.lastIndex = 0;
+        while ((m = re.exec(bl[b]))) { corrente = +m[1]; dove[corrente] = [c, b]; }
+      }
+      inizio.push(riga);
+    }
+    pagine = { prima: libro.pagine.prima, ultima: libro.pagine.ultima, dove: dove, inizio: inizio };
+    folio.hidden = false;
+  }
+  function paginaQui() {               // la pagina del PDF che sta a metà schermo
+    var segni = testo.getElementsByClassName('pag'), y = window.innerHeight * 0.5;
+    var lo = 0, hi = segni.length - 1, k = -1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (segni[mid].getBoundingClientRect().top <= y) { k = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return k >= 0 ? +segni[k].dataset.n : (libro.capitoli[primo].pagina || pagine.prima);
+  }
+  function aggiornaFolio() {
+    if (!pagine || !libro) return;
+    var p = paginaQui();
+    if (p !== folioMostrato) { folioMostrato = p; folio.textContent = p + ' / ' + pagine.ultima; }
+  }
+  function paginaDi(c, b, k) {         // la pagina in cui cade il carattere k del testo del capoverso
+    if (!pagine) return 0;
+    var t = libro.capitoli[c].blocchi[b].replace(/^<k [^>]*>/, ''), re = /<\/?[ibs]>|<br>|<n (\d+)>/g, m;
+    var visti = 0, fin = 0, pag = pagine.inizio[c][b];
+    while ((m = re.exec(t))) {
+      visti += m.index - fin + (m[0] === '<br>' ? 1 : 0);
+      fin = re.lastIndex;
+      if (m[1]) { if (visti <= k) pag = +m[1]; else break; }
+    }
+    return pag;
+  }
+  function vaiPagina(p) {
+    if (!pagine) return;
+    p = Math.max(pagine.prima, Math.min(pagine.ultima, Math.round(p) || pagine.prima));
+    while (p > pagine.prima && !pagine.dove[p]) p--;
+    var d = pagine.dove[p];
+    if (!d) { vai(0, -1, 0); return; }
+    vai(d[0], d[1], 0);
+    var segno = testo.querySelector('.pag[data-n="' + p + '"]');
+    if (segno) {
+      salta(window.scrollY + segno.getBoundingClientRect().top - RIGA);
+      riempiFondo(); riempiCima(); aggiornaFolio();
+    }
   }
 
   // ------------------------------------------------------------ segnalibro
@@ -374,6 +456,19 @@
       if (i === qui) voci[i].setAttribute('aria-current', 'true'); else voci[i].removeAttribute('aria-current');
     }
     if (voci[qui]) voci[qui].scrollIntoView({ block: 'center' });
+    $('vai-pagina').hidden = !pagine;
+    if (pagine) {
+      $('pagina-campo').min = pagine.prima; $('pagina-campo').max = pagine.ultima;
+      $('pagina-campo').value = paginaQui();
+      $('pagina-di').textContent = 'of ' + pagine.ultima;
+    }
+  });
+  $('vai-pagina').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = parseInt($('pagina-campo').value, 10);
+    if (!(p > 0)) return;
+    try { $('pagina-campo').blur(); } catch (err) { /* niente */ }
+    chiudi(); vaiPagina(p); segna();
   });
 
   function faiIndice(copertina) {
@@ -387,20 +482,117 @@
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button';
       var num = document.createElement('span'); num.className = 'n'; num.textContent = cap.numero || '';
-      var tit = document.createElement('span'); tit.textContent = cap.titolo;
+      var tit = document.createElement('span'); tit.className = 't'; tit.textContent = cap.titolo;
       b.appendChild(num); b.appendChild(tit);
+      if (cap.pagina) { var pg = document.createElement('span'); pg.className = 'p'; pg.textContent = cap.pagina; b.appendChild(pg); }
       b.addEventListener('click', function () { chiudi(); vai(i, -1, 0); segna(); });
       li.appendChild(b); lista.appendChild(li);
     });
   }
 
-  precedente.addEventListener('click', function () {
-    if (primo <= 0) return;
-    primo--;
-    testo.insertBefore(sezione(primo), testo.firstChild);
-    aggiornaPrecedente();
-    vai(primo, -1, 0);
+  // ------------------------------------------------------------ ricerca nel libro
+  // Si cerca nel testo di tutti i capitoli, senza badare a maiuscole, accenti e verso delle virgolette.
+  function semplice(t) {
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u00a0/g, ' ');
+  }
+  function trova(domanda) {
+    var ago = semplice(domanda).replace(/\s+/g, ' ').trim(), esiti = [], totale = 0;
+    if (ago.length < 2) return null;
+    for (var c = 0; c < n; c++) {
+      var bl = libro.capitoli[c].blocchi;
+      for (var b = 0; b < bl.length; b++) {
+        if (!bl[b]) continue;
+        var chiaro = piano(bl[b]), fieno = semplice(chiaro), k = fieno.indexOf(ago);
+        while (k >= 0) {
+          totale++;
+          if (esiti.length < TROVATI) {
+            var da = Math.max(0, k - 44), a = Math.min(chiaro.length, k + ago.length + 56);
+            if (da > 0) { var sp = chiaro.indexOf(' ', da); if (sp >= 0 && sp < k) da = sp + 1; }
+            if (a < chiaro.length) { var su = chiaro.lastIndexOf(' ', a); if (su > k + ago.length) a = su; }
+            esiti.push({ c: c, b: b, k: k, l: ago.length, prima: (da > 0 ? '\u2026' : '') + chiaro.slice(da, k),
+                         parola: chiaro.slice(k, k + ago.length), dopo: chiaro.slice(k + ago.length, a) + (a < chiaro.length ? '\u2026' : '') });
+          }
+          k = fieno.indexOf(ago, k + ago.length);
+        }
+      }
+    }
+    return { esiti: esiti, totale: totale };
+  }
+  // Il tratto di testo che va dal carattere k per l caratteri, dentro l'elemento del capoverso.
+  function tratto(el, k, l) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodo, visti = 0, r = document.createRange();
+    var iniziato = false, versoPrima = null;
+    while ((nodo = w.nextNode())) {
+      var verso = nodo.parentNode.closest ? nodo.parentNode.closest('.verso') : null;
+      if (versoPrima && verso !== versoPrima) visti += 1;          // fra due versi c'è un a capo, che nel testo vale uno spazio
+      versoPrima = verso;
+      var lung = nodo.nodeValue.length;
+      if (!iniziato && k < visti + lung) { r.setStart(nodo, Math.max(0, k - visti)); iniziato = true; }
+      if (iniziato && k + l <= visti + lung) { r.setEnd(nodo, Math.max(0, k + l - visti)); return r; }
+      visti += lung;
+    }
+    return null;
+  }
+  function evidenzia(r) {
+    try { if (window.CSS && window.CSS.highlights && window.Highlight) window.CSS.highlights.set('trovato', new window.Highlight(r)); } catch (e) { /* niente */ }
+  }
+  function togliEvidenza() {
+    try { if (window.CSS && window.CSS.highlights) window.CSS.highlights.delete('trovato'); } catch (e) { /* niente */ }
+  }
+  function vaiATrovato(e) {
+    chiudi();
+    vai(e.c, e.b, 0);
+    var el = testo.querySelector('.blocco[data-c="' + e.c + '"][data-b="' + e.b + '"]');
+    var r = el ? tratto(el, e.k, e.l) : null;
+    if (r) {
+      salta(window.scrollY + r.getBoundingClientRect().top - Math.round(window.innerHeight * 0.3));
+      riempiFondo(); riempiCima(); aggiornaFolio();
+      evidenzia(r);
+    }
+    if (tattile) document.body.classList.add('barra-via');
     segna();
+  }
+  var dopoTasti = 0;
+  function cerca() {
+    var lista = $('cerca-lista'), esito = $('cerca-esito'), r = libro ? trova($('cerca-campo').value) : null;
+    lista.textContent = '';
+    if (!r) { esito.textContent = $('cerca-campo').value.trim() ? 'Type at least two letters.' : ''; return; }
+    esito.textContent = !r.totale ? 'Nothing found.'
+      : r.totale === 1 ? '1 result'
+      : r.totale + ' results' + (r.totale > r.esiti.length ? ', the first ' + r.esiti.length + ' shown' : '');
+    r.esiti.forEach(function (e) {
+      var li = document.createElement('li'), b = document.createElement('button'), cap = libro.capitoli[e.c];
+      b.type = 'button';
+      var dove = document.createElement('span'); dove.className = 'dove';
+      var pag = paginaDi(e.c, e.b, e.k);
+      dove.textContent = (cap.numero ? cap.numero + ' \u00b7 ' : '') + cap.titolo + (pag ? ' \u00b7 p. ' + pag : '');
+      var brano = document.createElement('span'); brano.className = 'brano';
+      var segno = document.createElement('mark'); segno.textContent = e.parola;
+      brano.appendChild(document.createTextNode(e.prima)); brano.appendChild(segno); brano.appendChild(document.createTextNode(e.dopo));
+      b.appendChild(dove); b.appendChild(brano);
+      b.addEventListener('click', function () { vaiATrovato(e); });
+      li.appendChild(b); lista.appendChild(li);
+    });
+    lista.scrollTop = 0;
+  }
+  $('cerca-campo').addEventListener('input', function () { clearTimeout(dopoTasti); dopoTasti = setTimeout(cerca, 220); });
+  $('cerca-modulo').addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearTimeout(dopoTasti); cerca();
+    try { $('cerca-campo').blur(); } catch (err) { /* niente */ }     // via la tastiera: si vedono i risultati
+  });
+  $('apri-cerca').addEventListener('click', function () {
+    apriPannello('pannello-cerca', this);
+    if (aperto && !$('cerca-campo').value) { try { $('cerca-campo').focus(); } catch (e) { /* niente */ } }
+  });
+
+  // Sul telefono un tocco sulla pagina fa comparire la barra, e un altro la toglie.
+  $('pagina').addEventListener('click', function (e) {
+    if (!libro || aperto) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, label')) return;
+    togliEvidenza();
+    if (tattile) document.body.classList.toggle('barra-via');
   });
 
   $('indietro').addEventListener('click', function () {
@@ -426,6 +618,8 @@
           }
         }
         riempiFondo();
+        riempiCima();
+        aggiornaFolio();
       });
     }
     clearTimeout(attesa);
@@ -451,6 +645,9 @@
     radice.style.setProperty('--corpo', corpo + 'px');
     cursore.min = CORPO_MIN; cursore.max = CORPO_MAX; cursore.value = Math.round(corpo);
     faiIndice(copertina);
+    preparaPagine();
+    togliEvidenza();
+    $('cerca-campo').value = ''; $('cerca-lista').textContent = ''; $('cerca-esito').textContent = '';
 
     var p = ritrova(memoria.segno(libro.id)) || { c: 0, b: -1, f: 0 };
     mostraDa(p.c);
@@ -471,7 +668,8 @@
     clearTimeout(attesa);
     libro = null; n = 0; pronto = false; pizzico = null;
     primo = 0; ultimo = -1;
-    testo.textContent = ''; precedente.hidden = true;
+    testo.textContent = '';
+    pagine = null; folio.hidden = true; togliEvidenza();
     document.body.classList.remove('barra-via');
   }
 

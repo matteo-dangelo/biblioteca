@@ -73,6 +73,9 @@
       </button>
       <div class="barra-titolo" id="barra-titolo"></div>
       <div class="barra-comandi">
+        <button type="button" class="icona" id="apri-cerca" aria-label="Search this book" aria-expanded="false" aria-controls="pannello-cerca">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.8"></circle><path d="M15 15l4.6 4.6"></path></svg>
+        </button>
         <button type="button" class="icona aa" id="apri-corpo" aria-label="Text size" aria-expanded="false" aria-controls="pannello-corpo">Aa</button>
         <button type="button" class="icona" id="apri-indice" aria-label="Chapters" aria-expanded="false" aria-controls="pannello-indice">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>
@@ -89,6 +92,13 @@
     <button type="button" class="passo grande" id="corpo-piu" aria-label="Larger text">A</button>
   </div>
 
+  <div class="pannello pannello-cerca tx-paper" id="pannello-cerca" role="dialog" aria-label="Search this book" hidden>
+    <form class="cerca-testa" id="cerca-modulo" role="search">
+      <input type="search" id="cerca-campo" placeholder="Search this book" aria-label="Search this book" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </form>
+    <div class="cerca-esito" id="cerca-esito" role="status"></div>
+    <ol id="cerca-lista"></ol>
+  </div>
   <nav class="pannello pannello-indice tx-paper" id="pannello-indice" aria-label="Chapters" hidden>
     <div class="indice-testa">
       <img id="indice-copertina" alt="" width="54" height="77" hidden>
@@ -97,15 +107,21 @@
         <div class="indice-sotto" id="indice-sotto"></div>
       </div>
     </div>
+    <form class="vai-pagina tx-paper" id="vai-pagina" hidden>
+      <label for="pagina-campo">Page</label>
+      <input type="number" id="pagina-campo" inputmode="numeric" step="1" autocomplete="off">
+      <span id="pagina-di"></span>
+      <button type="submit">Go</button>
+    </form>
     <ol id="indice-lista"></ol>
   </nav>
 
   <main class="pagina tx-paper" id="pagina">
     <svg class="nastro" aria-hidden="true" width="14" height="74" viewBox="0 0 14 74" fill="#A3232D"><path d="M0 0h14v74l-7-8-7 8z"></path></svg>
-    <button type="button" class="precedente" id="precedente" hidden></button>
     <article id="testo" lang="en-GB"></article>
     <div id="fondo"></div>
   </main>
+  <div class="folio" id="folio" aria-label="Page" hidden></div>
 </div>
 
 <div class="avviso" id="avviso" role="status" hidden></div>
