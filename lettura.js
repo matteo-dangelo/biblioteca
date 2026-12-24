@@ -34,6 +34,7 @@
   var corpo = 19;
   var pronto = false;                  // falso finché la pagina non è al suo posto: prima non si salva
   var toccato = false;                 // il lettore ha già mosso la pagina
+  var visita = false;                  // libro aperto da un momento della scaletta: il segnalibro non si muove
   var ultimaPos = null, ultimoY = 0, larghezza = window.innerWidth;
   var aperto = null;                   // pannello aperto
   var tattile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -247,14 +248,23 @@
     pagine = { prima: libro.pagine.prima, ultima: libro.pagine.ultima, dove: dove, inizio: inizio };
     folio.hidden = false;
   }
-  function paginaQui() {               // la pagina del PDF che sta a metà schermo
-    var segni = testo.getElementsByClassName('pag'), y = window.innerHeight * 0.5;
+  // La pagina del PDF a cui appartiene la riga di lettura, in cima allo schermo: la stessa riga del segnalibro, così
+  // il numero in basso è quello dell'indice, di «vai alla pagina» e della scaletta quando si arriva da lì.
+  function paginaQui() {
+    var segni = testo.getElementsByClassName('pag'), y = RIGA + 14;
     var lo = 0, hi = segni.length - 1, k = -1;
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
       if (segni[mid].getBoundingClientRect().top <= y) { k = mid; lo = mid + 1; } else hi = mid - 1;
     }
-    return k >= 0 ? +segni[k].dataset.n : (libro.capitoli[primo].pagina || pagine.prima);
+    var p = k >= 0 ? +segni[k].dataset.n : 0;
+    var capi = testo.getElementsByClassName('capitolo');     // anche un capitolo comincia a una pagina sua
+    for (var i = capi.length - 1; i >= 0; i--) {
+      if (capi[i].getBoundingClientRect().top > y) continue;
+      p = Math.max(p, libro.capitoli[+capi[i].dataset.c].pagina || 0);
+      break;
+    }
+    return p || libro.capitoli[primo].pagina || pagine.prima;
   }
   function aggiornaFolio() {
     if (!pagine || !libro) return;
@@ -293,6 +303,7 @@
     if (!p) return;
     var cap = libro.capitoli[p.c];
     ultimaPos = { c: p.c, b: p.b, f: p.f };
+    if (visita) return;                 // si è qui per rivedere una scena: il segnalibro resta dov'era
     memoria.scrivi(CHIAVE.segno + libro.id, JSON.stringify({
       v: 1, c: p.c, b: p.b, f: Math.round(p.f * 1000) / 1000,
       capitolo: cap.titolo, numero: cap.numero || '',
@@ -634,9 +645,11 @@
   });
 
   // ------------------------------------------------------------ apertura e chiusura
-  function apri(dati, copertina) {
+  // punto: { c, b } capitolo e blocco di un momento della scaletta. Con un punto il libro si apre lì e non al segnalibro.
+  function apri(dati, copertina, punto) {
     libro = dati; n = libro.capitoli.length;
     pronto = false; toccato = false; ultimaPos = null; pizzico = null;
+    visita = !!(punto && punto.c >= 0 && punto.c < n && punto.b >= -1 && punto.b < libro.capitoli[punto.c].blocchi.length);
     larghezza = window.innerWidth;
     document.title = libro.titolo + (libro.sottotitolo ? ' \u00b7 ' + libro.sottotitolo : '');
     $('barra-titolo').textContent = libro.titolo;
@@ -649,7 +662,7 @@
     togliEvidenza();
     $('cerca-campo').value = ''; $('cerca-lista').textContent = ''; $('cerca-esito').textContent = '';
 
-    var p = ritrova(memoria.segno(libro.id)) || { c: 0, b: -1, f: 0 };
+    var p = visita ? { c: punto.c, b: punto.b, f: 0 } : (ritrova(memoria.segno(libro.id)) || { c: 0, b: -1, f: 0 });
     mostraDa(p.c);
     vai(p.c, p.b, p.f);
     ultimaPos = p;
@@ -666,7 +679,7 @@
     segna();
     nascondi();
     clearTimeout(attesa);
-    libro = null; n = 0; pronto = false; pizzico = null;
+    libro = null; n = 0; pronto = false; pizzico = null; visita = false;
     primo = 0; ultimo = -1;
     testo.textContent = '';
     pagine = null; folio.hidden = true; togliEvidenza();

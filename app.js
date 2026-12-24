@@ -1,8 +1,9 @@
-/* Biblioteca MDA, il filo che tiene insieme le tre viste: scaffale, saga, lettura.
+/* Biblioteca MDA, il filo che tiene insieme le viste: scaffale, saga, scheda del libro, lettura.
 
    Una sola pagina. Ogni passaggio (scaffale -> saga -> libro) mette una voce nella cronologia
    del browser, così il tasto "indietro" del telefono torna di un passo e non esce dall'app.
-   L'indirizzo dice dove si è: nulla per lo scaffale, #saga/<id>, #leggi/<id>.
+   L'indirizzo dice dove si è: nulla per lo scaffale, #saga/<id>, #libro/<id> (la scheda), #leggi/<id>.
+   La scheda di un libro si disegna nello stesso riquadro della saga.
    Dove la cronologia non si può usare (certe anteprime), l'app tiene il conto da sé. */
 (function () {
   'use strict';
@@ -15,7 +16,7 @@
       qui.searchParams.delete('v');
       var dove = '';
       try { dove = window.sessionStorage.getItem('biblioteca.dove') || ''; } catch (e1) { dove = ''; }
-      if (!/^#(saga|leggi)\/[a-z0-9-]+$/.test(dove)) dove = '';
+      if (!/^#(saga|libro|leggi)\/[a-z0-9-]+$/.test(dove)) dove = '';
       window.history.replaceState(null, '', qui.pathname + qui.search + (qui.hash || dove));
     }
   } catch (e) { /* l'indirizzo resta com'è: non cambia niente */ }
@@ -33,16 +34,21 @@
   function chiave(s) { return s.vista + ':' + (s.id || ''); }
   function indirizzo(s) {
     if (s.vista === 'saga') return '#saga/' + s.id;
+    if (s.vista === 'libro') return '#libro/' + s.id;
     if (s.vista === 'lettura') return '#leggi/' + s.id;
     return window.location.pathname + window.location.search;
   }
   function daIndirizzo() {
-    var m = /^#(saga|leggi)\/([a-z0-9-]+)$/.exec(window.location.hash);
-    return m ? { vista: m[1] === 'saga' ? 'saga' : 'lettura', id: m[2] } : { vista: 'scaffale', id: '' };
+    var m = /^#(saga|libro|leggi)\/([a-z0-9-]+)$/.exec(window.location.hash);
+    return m ? { vista: m[1] === 'leggi' ? 'lettura' : m[1], id: m[2] } : { vista: 'scaffale', id: '' };
   }
   function valida(s) {
     if (s.vista === 'saga' && window.Scaffale.haSaga(s.id)) return s;
     if (s.vista === 'lettura' && window.Scaffale.haLibro(s.id)) return s;
+    if (s.vista === 'libro' && window.Scaffale.haLibro(s.id)) {
+      var dove = window.Scaffale.schedaDelLibro(s.id);       // un libro solo nell'opera: la sua scheda è la pagina dell'opera
+      return dove.vista === 'libro' ? s : { vista: 'saga', id: dove.id, n: s.n };
+    }
     return { vista: 'scaffale', id: '', n: s.n };
   }
 
@@ -67,8 +73,9 @@
     try { window.sessionStorage.setItem('biblioteca.dove', s.vista === 'scaffale' ? '' : indirizzo(s)); } catch (e) { /* non importa */ }
     clearTimeout(dopoAvviso); $('avviso').hidden = true;      // un avviso non segue da una vista all'altra
     if (daDire) { avvisa(daDire); daDire = ''; }              // salvo quello che spiega perché si è tornati indietro
-    VISTE.forEach(function (v) { $('vista-' + v).hidden = v !== s.vista; });
-    document.body.className = 'v-' + s.vista;
+    var riquadro = s.vista === 'libro' ? 'saga' : s.vista;
+    VISTE.forEach(function (v) { $('vista-' + v).hidden = v !== riquadro; });
+    document.body.className = 'v-' + riquadro;
     document.documentElement.classList.toggle('in-lettura', s.vista === 'lettura');
     if (s.vista === 'scaffale') {
       document.title = 'Biblioteca MDA';
@@ -77,10 +84,13 @@
     } else if (s.vista === 'saga') {
       document.title = window.Scaffale.mostraSaga(s.id) + ' \u00b7 Biblioteca MDA';
       window.scrollTo(0, quote[chiave(s)] || 0);
+    } else if (s.vista === 'libro') {
+      document.title = window.Scaffale.mostraLibro(s.id) + ' \u00b7 Biblioteca MDA';
+      window.scrollTo(0, quote[chiave(s)] || 0);
     } else {
       window.scrollTo(0, 0);
       Promise.all([window.Deposito.libro(s.id), window.Deposito.copertina(s.id)]).then(function (r) {
-        if (stato === s) window.Lettura.apri(r[0], r[1]);
+        if (stato === s) window.Lettura.apri(r[0], r[1], s.punto);
       }).catch(function () {
         if (stato !== s) return;
         daDire = 'This book could not be opened.';
@@ -98,6 +108,7 @@
     }
     if (!storia && !alPosto && stato) pila.push(stato);
     livello = s.n;
+    if (dove.punto) s.punto = dove.punto;      // un momento della scaletta: vale per questa apertura, non entra nella cronologia
     mostra(s);
   }
 
@@ -105,8 +116,10 @@
     if (storia && stato && stato.n > 0) { window.history.back(); return; }
     if (!storia && pila.length) { var p = pila.pop(); livello = p.n || 0; mostra(p); return; }
     // si è arrivati qui direttamente (pagina ricaricata, indirizzo salvato): si sale di un piano
-    var saga = stato && stato.vista === 'lettura' ? window.Scaffale.sagaDelLibro(stato.id) : '';
-    vai(saga ? { vista: 'saga', id: saga } : { vista: 'scaffale' }, true);
+    var su = null;
+    if (stato && stato.vista === 'lettura') su = window.Scaffale.schedaDelLibro(stato.id);
+    else if (stato && stato.vista === 'libro') su = { vista: 'saga', id: window.Scaffale.sagaDelLibro(stato.id) };
+    vai(su && su.id ? su : { vista: 'scaffale' }, true);
   }
 
   window.addEventListener('popstate', function (e) {
@@ -130,6 +143,7 @@
     var y = window.scrollY;
     if (stato.vista === 'scaffale') window.Scaffale.mostra();
     else if (stato.vista === 'saga') window.Scaffale.mostraSaga(stato.id);
+    else if (stato.vista === 'libro') window.Scaffale.mostraLibro(stato.id);
     else return;
     window.scrollTo(0, y);
   }

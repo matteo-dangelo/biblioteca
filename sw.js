@@ -3,7 +3,7 @@
    I libri non passano di qui: li scarica e li conserva la pagina (deposito.js).
    VERSIONE e GUSCIO li scrive strumenti/pubblica.py a ogni pubblicazione: se un file
    dell'app cambia, cambia la versione, e il browser prende da solo i file nuovi. */
-var VERSIONE = 'd2f667f3ad2d';
+var VERSIONE = '1fefe9d9bcf0';
 var GUSCIO = ["./", "app.js", "base.css", "caratteri/eb-garamond-latin-ext-wght-italic.woff2", "caratteri/eb-garamond-latin-ext-wght-normal.woff2", "caratteri/eb-garamond-latin-wght-italic.woff2", "caratteri/eb-garamond-latin-wght-normal.woff2", "caratteri/hanken-grotesk-latin-ext-wght-normal.woff2", "caratteri/hanken-grotesk-latin-wght-normal.woff2", "deposito.js", "icone/icona-180.png", "icone/icona-192.png", "icone/icona-512.png", "icone/icona-maschera-512.png", "lettura.css", "lettura.js", "manifest.webmanifest", "scaffale.css", "scaffale.js", "texture/back.jpg", "texture/paper.jpg", "texture/plank.jpg", "texture/rail.jpg", "texture/upright.jpg"];
 var NOME = 'biblioteca-app-' + VERSIONE;
 

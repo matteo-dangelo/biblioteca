@@ -80,9 +80,31 @@
   function capitolo(g) { return g.capitolo ? (g.numero ? g.numero + '. ' : '') + g.capitolo : ''; }
   function nome(b) { return b.riga1 || b.riga2 || b.titolo; }
 
-  function apriLibro(b) {
-    if (b.testo) window.App.vai({ vista: 'lettura', id: b.id });
+  function apriLibro(b, punto) {      // punto: { c, b } per aprirlo in un momento della scaletta, senza muovere il segnalibro
+    if (b.testo) window.App.vai({ vista: 'lettura', id: b.id, punto: punto || null });
     else window.App.avvisa('This book is not in the library yet.');
+  }
+  // La scheda di un libro: una pagina sua se l'opera ha più libri, altrimenti la pagina dell'opera.
+  function schedaDi(b, s) { return s.libri.length > 1 ? { vista: 'libro', id: b.id } : { vista: 'saga', id: s.id }; }
+  function parteDi(b) { return b.riga1 && b.riga2 ? b.riga1 + ': ' + b.riga2 : nome(b); }
+  function riprendeDa(b, g) {           // la scritta del bottone che apre un libro
+    return g ? 'Continue ' + nome(b) + (g.numero ? ', chapter ' + g.numero : '') : 'Start ' + nome(b);
+  }
+
+  // I momenti chiave di un libro, con la pagina del PDF: ognuno apre il libro in quel punto.
+  function scaletta(b) {
+    if (!b.scaletta || !b.scaletta.length) return null;
+    var pezzo = el('div', 'momenti');
+    pezzo.appendChild(el('h2', '', 'Highlights'));
+    b.scaletta.forEach(function (m) {
+      var riga = el('button', 'momento');
+      riga.type = 'button';
+      riga.appendChild(el('span', 'mt', m.t));
+      riga.appendChild(el('span', 'mp', 'p.\u00a0' + m.p));
+      riga.addEventListener('click', function () { apriLibro(b, { c: m.c, b: m.b }); });
+      pezzo.appendChild(riga);
+    });
+    return pezzo;
   }
 
   // ------------------------------------------------------------ scaffale
@@ -201,19 +223,21 @@
     corpo.textContent = '';
     corpo.className = 'u-' + u.sigla;
     $('saga-universo').textContent = u.nome;
-    var ul = ultimaLettura(s), segnato = null;
+    $('saga-indietro').setAttribute('aria-label', 'Back to the library');
+    var ul = ultimaLettura(s), segnato = null, piu = s.libri.length > 1;
 
     var rip = el('div', 'ripiano-saga scorrevole'), dentro = el('div', 'dentro');
     var fondo = el('div', 'fondo tx-back'), asse = el('div', 'asse volumi tx-plank');
     s.libri.forEach(function (b) {
       var due = b.riga1 && b.riga2;
-      var v = bottone('volume', due ? b.riga1 + ': ' + b.riga2 : nome(b));
+      var v = bottone('volume', parteDi(b));
       v.appendChild(tomo(b.id));
       if (ul && ul.libro === b) { v.appendChild(nastrino(12, 58)); segnato = v; }
       var e = el('div', 'etichetta-volume');
       if (due) e.appendChild(el('div', 'r1', b.riga1));
       e.appendChild(el('div', 'r2', due ? b.riga2 : nome(b)));
-      [v, e].forEach(function (x) { x.addEventListener('click', function () { apriLibro(b); }); });
+      // un libro solo: lo si apre, la sua scheda è questa pagina; più libri: ognuno ha la sua
+      [v, e].forEach(function (x) { x.addEventListener('click', function () { if (piu) window.App.vai(schedaDi(b, s)); else apriLibro(b); }); });
       fondo.appendChild(v); asse.appendChild(e);
     });
     dentro.appendChild(fondo); dentro.appendChild(asse);
@@ -233,8 +257,7 @@
     if (s.presentazione) scheda.appendChild(el('p', '', s.presentazione));
     var da = ul ? ul.libro : (s.raccolta ? null : s.libri[0]);
     if (da) {
-      var testo = ul ? 'Continue ' + nome(da) + (ul.segno.numero ? ', chapter ' + ul.segno.numero : '') : 'Start ' + nome(da);
-      var apri = el('button', 'apri', testo);
+      var apri = el('button', 'apri', riprendeDa(da, ul && ul.segno));
       apri.type = 'button';
       apri.addEventListener('click', function () { apriLibro(da); });
       scheda.appendChild(apri);
@@ -243,24 +266,52 @@
       var resto = a.titolo.replace(s.titolo, '').replace(/^[\s\u2014\u2013:-]+/, '') || a.titolo;
       scheda.appendChild(el('div', 'appendice', 'Appendix: ' + resto));
     });
-    // un'opera di più libri: sotto, il riassunto di ognuno, col nome che lo apre
-    if (s.libri.length > 1 && s.libri.some(function (b) { return b.presentazione; })) {
-      var elenco = el('div', 'libri-scheda');
-      s.libri.forEach(function (b) {
-        if (!b.presentazione) return;
-        var voce = el('div', 'libro-scheda');
-        var titolo = el('button', 'libro-titolo', b.riga1 && b.riga2 ? b.riga1 + ' \u00b7 ' + b.riga2 : nome(b));
-        titolo.type = 'button';
-        titolo.addEventListener('click', function () { apriLibro(b); });
-        voce.appendChild(titolo);
-        voce.appendChild(el('p', '', b.presentazione));
-        elenco.appendChild(voce);
-      });
-      scheda.appendChild(elenco);
+    if (!piu) {                        // un libro solo: i suoi momenti chiave stanno qui
+      var momenti = scaletta(s.libri[0]);
+      if (momenti) scheda.appendChild(momenti);
     }
     sotto.appendChild(scheda);
     corpo.appendChild(sotto);
     return s.titolo;
+  }
+
+  // ------------------------------------------------------------ scheda di un libro (opere di più libri)
+  function disegnaLibro(id) {
+    var t = trovaLibro(id);
+    if (!t) return '';
+    var b = t.libro, s = t.saga, u = t.universo, corpo = $('saga-corpo');
+    corpo.textContent = '';
+    corpo.className = 'u-' + u.sigla;
+    $('saga-universo').textContent = u.nome;
+    $('saga-indietro').setAttribute('aria-label', 'Back to ' + s.titolo);
+    var segno = window.Memoria.segno(b.id), due = b.riga1 && b.riga2;
+
+    var rip = el('div', 'ripiano-saga solo'), dentro = el('div', 'dentro');
+    var fondo = el('div', 'fondo tx-back'), asse = el('div', 'asse volumi tx-plank');
+    var v = bottone('volume', 'Open ' + parteDi(b));
+    v.appendChild(tomo(b.id));
+    if (segno) v.appendChild(nastrino(12, 58));
+    v.addEventListener('click', function () { apriLibro(b); });
+    fondo.appendChild(v);
+    dentro.appendChild(fondo); dentro.appendChild(asse);
+    rip.appendChild(dentro);
+    corpo.appendChild(rip);
+
+    var sotto = el('div', 'sotto tx-back'), scheda = el('div', 'scheda scheda-libro tx-paper');
+    var titolo = due ? b.riga2 : nome(b), sopra = due ? s.titolo + ' \u00b7 ' + b.riga1 : (s.titolo !== titolo ? s.titolo : '');
+    if (sopra) scheda.appendChild(el('div', 'sopra', sopra));
+    scheda.appendChild(el('h1', '', titolo));
+    if (b.pagine) scheda.appendChild(el('div', 'quanti', b.pagine + ' pages'));
+    if (b.presentazione) scheda.appendChild(el('p', '', b.presentazione));
+    var apri = el('button', 'apri', riprendeDa(b, segno));
+    apri.type = 'button';
+    apri.addEventListener('click', function () { apriLibro(b); });
+    scheda.appendChild(apri);
+    var momenti = scaletta(b);
+    if (momenti) scheda.appendChild(momenti);
+    sotto.appendChild(scheda);
+    corpo.appendChild(sotto);
+    return s.titolo + ' \u00b7 ' + parteDi(b);
   }
 
   window.Scaffale = {
@@ -268,7 +319,9 @@
     mostra: disegnaScaffale,
     mostraSaga: disegnaSaga,            // restituisce il titolo della saga, o '' se non esiste
     haSaga: function (id) { return !!trovaSaga(id); },
+    mostraLibro: disegnaLibro,          // la scheda di un libro: restituisce «Saga · Libro», o '' se non esiste
     haLibro: function (id) { return !!trovaLibro(id); },
+    schedaDelLibro: function (id) { var t = trovaLibro(id); return t ? schedaDi(t.libro, t.saga) : null; },   // dove sta la sua scheda
     sagaDelLibro: function (id) { var t = trovaLibro(id); return t ? t.saga.id : ''; }
   };
 })();
