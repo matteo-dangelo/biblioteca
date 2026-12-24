@@ -157,6 +157,15 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 }
 .scheda .quanti + .apri { margin-top: 14px; }
 .scheda .appendice { margin-top: 12px; font-size: 13px; line-height: 18px; color: #5A4632; }
+.libri-scheda { margin-top: 20px; border-top: 1px solid rgba(143,110,60,0.6); }
+.libro-scheda { padding: 13px 0 3px; border-bottom: 1px solid rgba(143,110,60,0.3); }
+.libro-scheda:last-child { border-bottom: 0; padding-bottom: 0; }
+.libro-titolo {
+  display: block; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left;
+  font: inherit; font-weight: 600; font-size: 12.5px; line-height: 18px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accento);
+}
+.scheda .libro-scheda p { margin: 4px 0 10px; font-size: 16.5px; line-height: 24px; }
+.libro-scheda:last-child p { margin-bottom: 2px; }
 
 /* ------------------------------------------------------------ sul PC: libri più grandi, più saghe per ripiano */
 @media (min-width: 900px) {

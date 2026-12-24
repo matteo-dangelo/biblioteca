@@ -243,6 +243,21 @@
       var resto = a.titolo.replace(s.titolo, '').replace(/^[\s\u2014\u2013:-]+/, '') || a.titolo;
       scheda.appendChild(el('div', 'appendice', 'Appendix: ' + resto));
     });
+    // un'opera di più libri: sotto, il riassunto di ognuno, col nome che lo apre
+    if (s.libri.length > 1 && s.libri.some(function (b) { return b.presentazione; })) {
+      var elenco = el('div', 'libri-scheda');
+      s.libri.forEach(function (b) {
+        if (!b.presentazione) return;
+        var voce = el('div', 'libro-scheda');
+        var titolo = el('button', 'libro-titolo', b.riga1 && b.riga2 ? b.riga1 + ' \u00b7 ' + b.riga2 : nome(b));
+        titolo.type = 'button';
+        titolo.addEventListener('click', function () { apriLibro(b); });
+        voce.appendChild(titolo);
+        voce.appendChild(el('p', '', b.presentazione));
+        elenco.appendChild(voce);
+      });
+      scheda.appendChild(elenco);
+    }
     sotto.appendChild(scheda);
     corpo.appendChild(sotto);
     return s.titolo;
