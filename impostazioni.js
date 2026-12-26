@@ -139,7 +139,7 @@
     var tema = scheda('Theme', 'Pick a ready-made look, then change any part of it.');
     temi(tema);
     pezzo(tema, 'Light or dark', 'modo', 'scelte');
-    pezzo(tema, 'Background', 'sfondo', 'scelte');
+    pezzo(tema, 'Background', 'sfondo', 'campioni');
     pezzo(tema, 'Page', 'carta', 'campioni');
     pezzo(tema, 'Accent colour', 'accento', 'campioni');
     imp.appendChild(tema);

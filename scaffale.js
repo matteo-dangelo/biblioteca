@@ -2,9 +2,11 @@
 
    Lo scaffale mostra un universo alla volta: all'apertura quello predefinito (impostazioni), gli altri
    si raggiungono dalle linguette in cima. Dentro l'universo, due gruppi: le saghe (opere di più libri)
-   e i libri singoli. Un ripiano per riga, opere una accanto all'altra finché ci stanno. Ogni saga è il
-   suo primo tomo di fronte, con accanto i dorsi numerati degli altri volumi, e sotto la sua
-   etichetta sul bordo del ripiano. In cima, se c'è un segnalibro, il libro che si sta leggendo.
+   e i libri singoli, che stanno in un cassetto: si apre e si richiude toccandone il frontale, e resta
+   com'è stato lasciato (memoria del dispositivo, un cassetto per universo). Un ripiano per riga, opere
+   una accanto all'altra finché ci stanno. Ogni saga è il suo primo tomo di fronte, con accanto i dorsi
+   numerati degli altri volumi, e sotto la sua etichetta sul bordo del ripiano. In cima, se in questo
+   universo c'è un segnalibro, l'ultimo libro letto di questo universo.
 
    La pagina della saga: tutti i suoi libri su un solo ripiano. Se non entrano nella larghezza
    dello schermo, i tomi si fanno più piccoli (due misure); se non basta, il ripiano scorre di lato.
@@ -75,11 +77,11 @@
     ogniLibro(function (b, s, u) { if (b.id === id) t = { libro: b, saga: s, universo: u }; });
     return t;
   }
-  // il segnalibro più recente, in tutta la biblioteca o dentro una saga
-  function ultimaLettura(saga) {
+  // il segnalibro più recente dentro una saga o dentro un universo
+  function ultimaLettura(saga, universo) {
     var meglio = null;
     ogniLibro(function (b, s, u) {
-      if (saga && s !== saga) return;
+      if ((saga && s !== saga) || (universo && u !== universo)) return;
       var g = window.Memoria.segno(b.id);
       if (g && (!meglio || String(g.quando || '') > String(meglio.segno.quando || ''))) meglio = { libro: b, saga: s, universo: u, segno: g };
     });
@@ -147,6 +149,24 @@
     window.Deposito.copertina(s.libri[0].id).then(function (u) { if (u) b.style.setProperty('--cop', 'url("' + u + '")'); });
     b.addEventListener('click', function () { window.App.vai({ vista: 'saga', id: s.id }); });
     return b;
+  }
+
+  // Il cassetto dei libri singoli: aperto o chiuso, universo per universo. Chi non l'ha mai toccato lo trova
+  // chiuso; in un universo fatto di soli libri singoli lo trova aperto, perché altrimenti lo scaffale sarebbe vuoto.
+  var CASSETTI = 'biblioteca.cassetti';
+  function cassetti() {
+    var c = null;
+    try { c = JSON.parse(window.Memoria.leggi(CASSETTI)); } catch (e) { c = null; }
+    return c && typeof c === 'object' ? c : {};
+  }
+  function cassettoAperto(u, daSolo) {
+    var c = cassetti();
+    return typeof c[u.id] === 'boolean' ? c[u.id] : daSolo;
+  }
+  function ricordaCassetto(u, aperto) {
+    var c = cassetti();
+    c[u.id] = aperto;
+    window.Memoria.scrivi(CASSETTI, JSON.stringify(c));
   }
 
   // Le linguette degli universi: quella in uso è una targa, le altre si toccano per cambiare.
@@ -229,7 +249,7 @@
     var cs = window.getComputedStyle(mobile);
     var m = { tw: parseFloat(cs.getPropertyValue('--tw')), sw: parseFloat(cs.getPropertyValue('--sw')), st: parseFloat(cs.getPropertyValue('--st')) };
 
-    var ul = ultimaLettura();
+    var ul = ultimaLettura(null, u);
     if (ul) corpo.appendChild(riprendi(ul));
 
     // le saghe da una parte, i libri singoli dall'altra
@@ -249,7 +269,26 @@
       bin.appendChild(el('div', 'conto', g.conto));
       sez.appendChild(bin);
       corpo.appendChild(sez);
-      ripiani(sez, g.opere, m);
+      if (g.id !== 'singoli') { ripiani(sez, g.opere, m); return; }
+
+      // i libri singoli: il binario è il frontale di un cassetto, i ripiani stanno dentro
+      var aperto = cassettoAperto(u, !saghe.length);
+      var maniglia = bottone('maniglia'), dentro = el('div', 'cassetto-dentro'), vano = el('div', 'cassetto-vano');
+      maniglia.appendChild(el('i'));
+      vano.id = 'cassetto-singoli';
+      maniglia.setAttribute('aria-controls', vano.id);
+      vano.appendChild(dentro);
+      bin.appendChild(maniglia);
+      sez.appendChild(vano);
+      sez.classList.add('cassetto');
+      var metti = function () {
+        sez.classList.toggle('aperto', aperto);
+        maniglia.setAttribute('aria-expanded', String(aperto));
+        maniglia.setAttribute('aria-label', (aperto ? 'Close ' : 'Open ') + g.nome + ', ' + g.conto);
+      };
+      metti();
+      bin.addEventListener('click', function () { aperto = !aperto; metti(); ricordaCassetto(u, aperto); });
+      ripiani(dentro, g.opere, m);
     });
   }
 

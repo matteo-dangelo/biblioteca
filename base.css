@@ -71,6 +71,12 @@
   src: url(caratteri/atkinson-hyperlegible-next-latin-wght-italic.woff2) format('woff2');
   unicode-range: U+20-7E,U+A0-AC,U+AE-B4,U+B6-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2009,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215; }
 
+/* I caratteri delle insegne, per i temi «per universo» (temi.css): solo titoli e targhe, mai il testo dei libri. */
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url(caratteri/cinzel-latin-wght-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url(caratteri/barlow-condensed-latin-700-italic.woff2) format('woff2'); }
+
 :root {
   --corpo: 19px;            /* grandezza del testo: la cambia lettura.js */
   --scala: 1;               /* correzione per carattere: l'altezza della x cambia da un carattere all'altro (aspetto.js) */
@@ -102,6 +108,7 @@
   --barra-colore: #2B180D;  /* il colore che prende la barra del telefono */
   --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
   --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --insegna: var(--serif);  /* targhe e titoli della biblioteca: i temi per universo ne mettono uno loro */
 }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #0E0805; }
