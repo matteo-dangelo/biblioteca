@@ -1,8 +1,8 @@
-/* Biblioteca MDA, il filo che tiene insieme le viste: scaffale, saga, scheda del libro, lettura.
+/* Biblioteca MDA, il filo che tiene insieme le viste: scaffale, saga, scheda del libro, lettura, impostazioni.
 
    Una sola pagina. Ogni passaggio (scaffale -> saga -> libro) mette una voce nella cronologia
    del browser, così il tasto "indietro" del telefono torna di un passo e non esce dall'app.
-   L'indirizzo dice dove si è: nulla per lo scaffale, #saga/<id>, #libro/<id> (la scheda), #leggi/<id>.
+   L'indirizzo dice dove si è: nulla per lo scaffale, #saga/<id>, #libro/<id> (la scheda), #leggi/<id>, #impostazioni.
    La scheda di un libro si disegna nello stesso riquadro della saga.
    Dove la cronologia non si può usare (certe anteprime), l'app tiene il conto da sé. */
 (function () {
@@ -16,13 +16,13 @@
       qui.searchParams.delete('v');
       var dove = '';
       try { dove = window.sessionStorage.getItem('biblioteca.dove') || ''; } catch (e1) { dove = ''; }
-      if (!/^#(saga|libro|leggi)\/[a-z0-9-]+$/.test(dove)) dove = '';
+      if (!/^#((saga|libro|leggi)\/[a-z0-9-]+|impostazioni)$/.test(dove)) dove = '';
       window.history.replaceState(null, '', qui.pathname + qui.search + (qui.hash || dove));
     }
   } catch (e) { /* l'indirizzo resta com'è: non cambia niente */ }
 
   var $ = function (id) { return document.getElementById(id); };
-  var VISTE = ['scaffale', 'saga', 'lettura'];
+  var VISTE = ['scaffale', 'saga', 'lettura', 'impostazioni'];
   var stato = null;          // dove si è: { vista, id, n }   n = quanti passi dentro l'app
   var pronta = false;        // il catalogo è arrivato e lo scaffale è pronto
   var livello = 0;
@@ -36,13 +36,16 @@
     if (s.vista === 'saga') return '#saga/' + s.id;
     if (s.vista === 'libro') return '#libro/' + s.id;
     if (s.vista === 'lettura') return '#leggi/' + s.id;
+    if (s.vista === 'impostazioni') return '#impostazioni';
     return window.location.pathname + window.location.search;
   }
   function daIndirizzo() {
+    if (window.location.hash === '#impostazioni') return { vista: 'impostazioni', id: '' };
     var m = /^#(saga|libro|leggi)\/([a-z0-9-]+)$/.exec(window.location.hash);
     return m ? { vista: m[1] === 'leggi' ? 'lettura' : m[1], id: m[2] } : { vista: 'scaffale', id: '' };
   }
   function valida(s) {
+    if (s.vista === 'impostazioni') return s;
     if (s.vista === 'saga' && window.Scaffale.haSaga(s.id)) return s;
     if (s.vista === 'lettura' && window.Scaffale.haLibro(s.id)) return s;
     if (s.vista === 'libro' && window.Scaffale.haLibro(s.id)) {
@@ -77,7 +80,12 @@
     VISTE.forEach(function (v) { $('vista-' + v).hidden = v !== riquadro; });
     document.body.className = 'v-' + riquadro;
     document.documentElement.classList.toggle('in-lettura', s.vista === 'lettura');
-    if (s.vista === 'scaffale') {
+    if (s.vista !== 'impostazioni') window.Aspetto.vedi(window.Scaffale.siglaDi(s));     // i temi «per universo» seguono quello che si guarda
+    if (s.vista === 'impostazioni') {
+      document.title = 'Settings \u00b7 Biblioteca MDA';
+      window.Impostazioni.mostra();
+      window.scrollTo(0, quote[chiave(s)] || 0);
+    } else if (s.vista === 'scaffale') {
       document.title = 'Biblioteca MDA';
       window.Scaffale.mostra();
       window.scrollTo(0, quote[chiave(s)] || 0);
@@ -99,14 +107,17 @@
     }
   }
 
+  // alPosto: la vista prende il posto di quella in cronologia. 'sopra': prende il posto di una voce che sta un passo
+  // sopra la vista di adesso (il pannello aperto nel libro), così «indietro» torna alla vista di adesso.
   function vai(dove, alPosto) {
-    var s = { vista: dove.vista, id: dove.id || '', n: alPosto ? livello : livello + 1 };
+    var sopra = alPosto === 'sopra';
+    var s = { vista: dove.vista, id: dove.id || '', n: alPosto && !sopra ? livello : livello + 1 };
     if (storia) {
       var come = alPosto ? 'replaceState' : 'pushState';
       try { window.history[come](s, '', indirizzo(s)); }
       catch (e) { try { window.history[come](s, ''); } catch (e2) { storia = false; } }
     }
-    if (!storia && !alPosto && stato) pila.push(stato);
+    if (!storia && (!alPosto || sopra) && stato) pila.push(stato);
     livello = s.n;
     if (dove.punto) s.punto = dove.punto;      // un momento della scaletta: vale per questa apertura, non entra nella cronologia
     mostra(s);
@@ -137,6 +148,8 @@
   });
 
   $('saga-indietro').addEventListener('click', indietro);
+  $('impostazioni-indietro').addEventListener('click', indietro);
+  $('apri-impostazioni').addEventListener('click', function () { vai({ vista: 'impostazioni' }); });
 
   function ridisegna() {
     if (!stato) return;

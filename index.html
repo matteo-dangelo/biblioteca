@@ -13,6 +13,27 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="scaffale.css">
 <link rel="stylesheet" href="lettura.css">
+<link rel="stylesheet" href="impostazioni.css">
+<link rel="stylesheet" href="temi.css">
+<!-- L'aspetto scelto (tema, carta, carattere) si mette su <html> prima del primo disegno, così non si vede il cambio.
+     È lo stesso lavoro che fa aspetto.js (applica): se cambia uno, cambia l'altro. -->
+<script>
+(function () {
+  try {
+    var a = JSON.parse(window.localStorage.getItem('biblioteca.aspetto') || 'null'), h = document.documentElement;
+    if (!a || !a.sfondo) return;
+    var scuro = a.modo === 'scuro' || (a.modo === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    h.dataset.sfondo = a.sfondo; h.dataset.modo = scuro ? 'scuro' : 'chiaro';
+    h.dataset.carta = scuro ? a.cartaScura : a.cartaChiara;
+    h.dataset.accento = a.accento; h.dataset.allinea = a.allinea;
+    if (a.sigla) h.dataset.u = a.sigla;
+    if (a.sfondo !== 'legno') h.classList.add('piatto');
+    if (a.pila) h.style.setProperty('--serif', a.pila);
+    if (a.scala) h.style.setProperty('--scala', a.scala);
+    if (a.righe) h.style.setProperty('--interlinea', a.righe);
+  } catch (e) { /* resta la biblioteca di legno */ }
+})();
+</script>
 </head>
 <body class="v-scaffale">
 
@@ -21,7 +42,13 @@
   <div class="mobile">
     <div class="montante sx tx-up" aria-hidden="true"></div>
     <div class="montante dx tx-up" aria-hidden="true"></div>
-    <header class="cornice tx-plank"><h1 class="targa grande">Biblioteca MDA</h1></header>
+    <header class="cornice tx-plank">
+      <h1 class="targa grande">Biblioteca MDA</h1>
+      <button type="button" class="icona ingranaggio" id="apri-impostazioni" aria-label="Settings">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"></circle><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"></path></svg>
+      </button>
+    </header>
+    <nav class="universi tx-rail" id="universi" aria-label="Universes" hidden></nav>
     <main id="scaffale-corpo"></main>
     <div class="zoccolo alto tx-rail"><div class="scorta" id="scorta" role="status"></div></div>
   </div>
@@ -64,6 +91,22 @@
   </div>
 </div>
 
+<!-- ============================================================ le impostazioni -->
+<div class="vista" id="vista-impostazioni" hidden>
+  <div class="mobile">
+    <div class="montante sx tx-up" aria-hidden="true"></div>
+    <div class="montante dx tx-up" aria-hidden="true"></div>
+    <header class="cornice tx-plank">
+      <button type="button" class="icona indietro" id="impostazioni-indietro" aria-label="Back">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"></path></svg>
+      </button>
+      <h1 class="targa media">Settings</h1>
+    </header>
+    <main id="impostazioni-corpo" class="sotto tx-back"></main>
+    <div class="zoccolo tx-rail" aria-hidden="true"></div>
+  </div>
+</div>
+
 <!-- ============================================================ la lettura -->
 <div class="vista" id="vista-lettura" hidden>
   <header class="barra tx-rail" id="barra">
@@ -76,8 +119,8 @@
         <button type="button" class="icona" id="apri-cerca" aria-label="Search this book" aria-expanded="false" aria-controls="pannello-cerca">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.8"></circle><path d="M15 15l4.6 4.6"></path></svg>
         </button>
-        <button type="button" class="icona aa" id="apri-corpo" aria-label="Text size" aria-expanded="false" aria-controls="pannello-corpo">Aa</button>
-        <button type="button" class="icona" id="apri-indice" aria-label="Chapters" aria-expanded="false" aria-controls="pannello-indice">
+        <button type="button" class="icona aa" id="apri-corpo" aria-label="Text and page" aria-expanded="false" aria-controls="pannello-corpo">Aa</button>
+        <button type="button" class="icona" id="apri-indice" aria-label="Chapters and highlights" aria-expanded="false" aria-controls="pannello-indice">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>
         </button>
       </div>
@@ -86,10 +129,18 @@
 
   <div class="velo" id="velo" hidden></div>
 
-  <div class="pannello pannello-corpo tx-paper" id="pannello-corpo" role="dialog" aria-label="Text size" hidden>
-    <button type="button" class="passo" id="corpo-meno" aria-label="Smaller text">A</button>
-    <input type="range" id="corpo-cursore" min="14" max="46" step="1" aria-label="Text size">
-    <button type="button" class="passo grande" id="corpo-piu" aria-label="Larger text">A</button>
+  <div class="pannello pannello-corpo tx-paper" id="pannello-corpo" role="dialog" aria-label="Text and page" hidden>
+    <div class="riga-corpo">
+      <button type="button" class="passo" id="corpo-meno" aria-label="Smaller text">A</button>
+      <input type="range" id="corpo-cursore" min="14" max="46" step="1" aria-label="Text size">
+      <button type="button" class="passo grande" id="corpo-piu" aria-label="Larger text">A</button>
+    </div>
+    <div class="scelte" id="corpo-carattere" role="group" aria-label="Font"></div>
+    <div class="scelte" id="corpo-righe" role="group" aria-label="Line spacing"></div>
+    <div class="scelte" id="corpo-allinea" role="group" aria-label="Alignment"></div>
+    <div class="scelte" id="corpo-modo" role="group" aria-label="Light or dark"></div>
+    <div class="campioni" id="corpo-carta" role="group" aria-label="Page colour"></div>
+    <button type="button" class="tutte" id="corpo-tutte">All settings</button>
   </div>
 
   <div class="pannello pannello-cerca tx-paper" id="pannello-cerca" role="dialog" aria-label="Search this book" hidden>
@@ -99,7 +150,7 @@
     <div class="cerca-esito" id="cerca-esito" role="status"></div>
     <ol id="cerca-lista"></ol>
   </div>
-  <nav class="pannello pannello-indice tx-paper" id="pannello-indice" aria-label="Chapters" hidden>
+  <nav class="pannello pannello-indice tx-paper" id="pannello-indice" aria-label="Chapters and highlights" hidden>
     <div class="indice-testa">
       <img id="indice-copertina" alt="" width="54" height="77" hidden>
       <div>
@@ -107,17 +158,24 @@
         <div class="indice-sotto" id="indice-sotto"></div>
       </div>
     </div>
-    <form class="vai-pagina tx-paper" id="vai-pagina" hidden>
-      <label for="pagina-campo">Page</label>
-      <input type="number" id="pagina-campo" inputmode="numeric" step="1" autocomplete="off">
-      <span id="pagina-di"></span>
-      <button type="submit">Go</button>
-    </form>
-    <ol id="indice-lista"></ol>
+    <div class="indice-fisso tx-paper">
+      <div class="indice-schede" id="indice-schede" role="tablist" hidden>
+        <button type="button" role="tab" id="scheda-capitoli" aria-controls="indice-capitoli" aria-selected="true">Chapters</button>
+        <button type="button" role="tab" id="scheda-momenti" aria-controls="indice-momenti" aria-selected="false">Highlights</button>
+      </div>
+      <form class="vai-pagina" id="vai-pagina" hidden>
+        <label for="pagina-campo">Page</label>
+        <input type="number" id="pagina-campo" inputmode="numeric" step="1" autocomplete="off">
+        <span id="pagina-di"></span>
+        <button type="submit">Go</button>
+      </form>
+    </div>
+    <div id="indice-capitoli" role="tabpanel" aria-labelledby="scheda-capitoli"><ol id="indice-lista"></ol></div>
+    <div id="indice-momenti" role="tabpanel" aria-labelledby="scheda-momenti" hidden><ol id="momenti-lista"></ol></div>
   </nav>
 
   <main class="pagina tx-paper" id="pagina">
-    <svg class="nastro" aria-hidden="true" width="14" height="74" viewBox="0 0 14 74" fill="#A3232D"><path d="M0 0h14v74l-7-8-7 8z"></path></svg>
+    <svg class="nastro" aria-hidden="true" width="14" height="74" viewBox="0 0 14 74"><path d="M0 0h14v74l-7-8-7 8z"></path></svg>
     <article id="testo" lang="en-GB"></article>
     <div id="fondo"></div>
   </main>
@@ -127,7 +185,9 @@
 <div class="avviso" id="avviso" role="status" hidden></div>
 
 <script src="deposito.js"></script>
+<script src="aspetto.js"></script>
 <script src="scaffale.js"></script>
+<script src="impostazioni.js"></script>
 <script src="lettura.js"></script>
 <script src="app.js"></script>
 </body>

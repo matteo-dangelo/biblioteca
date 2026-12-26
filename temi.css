@@ -1,0 +1,224 @@
+/* Biblioteca MDA, i temi.
+
+   L'aspetto è fatto di pezzi che si scelgono uno per uno nelle impostazioni (aspetto.js li scrive su <html>):
+
+     data-sfondo    legno | tinta | universo     di che cosa è fatta la biblioteca
+     data-modo      chiaro | scuro               la carta: chiara o scura («auto» lo decide il dispositivo)
+     data-carta     pergamena, crema, bianca, seppia · notte, grafite, nera · universo
+     data-accento   universo | rosso, ottone, verde, blu, prugna, ardesia
+     data-allinea   sinistra | giustificato
+     data-u         la sigla dell'universo che si sta guardando (a, h, f...)
+     classe piatto  quando lo sfondo non è il legno
+
+   I temi pronti sono solo combinazioni di questi pezzi. Senza niente di tutto questo l'app è la
+   biblioteca di legno, chiara: i valori di partenza stanno in base.css.
+   L'ordine delle regole conta: prima il modo, poi la carta, poi l'accento, poi gli sfondi. */
+
+.nastro, .nastrino { fill: var(--nastro); }
+html[data-allinea="giustificato"] { --allinea: justify; }
+html[data-allinea="giustificato"] #testo p { hyphens: auto; -webkit-hyphens: auto; }
+
+/* ============================================================ 1. modo scuro: la carta diventa scura, l'inchiostro chiaro */
+html[data-modo="scuro"] {
+  color-scheme: dark;
+  --carta: #1F1914; --carta-img: none;
+  --inchiostro: #E3D8C3; --inchiostro2: #A39781;
+  --filo: #6A5636; --filo-m: rgba(190,160,110,0.34); --filo-l: rgba(190,160,110,0.17);
+  --ottone: #A88752;
+  --rosso: #E09383; --tasto: #8E352B; --tasto-testo: #F8ECD8;
+  --accento: #E09383; --bottone: #8E352B; --bottone-testo: #F8ECD8;
+  --campo: rgba(255,255,255,0.07);
+  --velina: rgba(230,195,140,0.08); --velina2: rgba(255,255,255,0.05);
+  --segno: rgba(222,170,52,0.42); --tocco: rgba(224,147,131,0.14);
+  --nastro: #B8362F;
+}
+
+/* ============================================================ 2. le carte */
+html[data-carta="crema"] { --carta: #F4ECD9; --carta-img: none; }
+html[data-carta="bianca"] {
+  --carta: #FBFAF7; --carta-img: none; --inchiostro: #1F1B16; --inchiostro2: #5B5247;
+  --filo: #A39A8A; --filo-m: rgba(90,80,65,0.4); --filo-l: rgba(90,80,65,0.2); --ottone: #8A7F6C;
+  --campo: rgba(255,255,255,0.9); --velina: rgba(60,50,35,0.07);
+}
+html[data-carta="seppia"] { --carta: #E6D3AE; --carta-img: none; --inchiostro: #33261A; --inchiostro2: #5E4A33; }
+html[data-carta="notte"] { --carta: #1F1914; }
+html[data-carta="grafite"] {
+  --carta: #1D1E21; --inchiostro: #DDD9D1; --inchiostro2: #9B978F;
+  --filo: #55555A; --filo-m: rgba(255,255,255,0.2); --filo-l: rgba(255,255,255,0.1); --ottone: #8C8C92;
+  --velina: rgba(255,255,255,0.06);
+}
+html[data-carta="nera"] {
+  --carta: #000; --inchiostro: #CFCAC0; --inchiostro2: #8E897F;
+  --filo: #3F3D39; --filo-m: rgba(255,255,255,0.18); --filo-l: rgba(255,255,255,0.09); --ottone: #77736B;
+  --velina: rgba(255,255,255,0.07);
+}
+/* la carta dell'universo: pietra fredda, pergamena, cartella d'archivio; di notte le stesse tinte, scure */
+html[data-carta="universo"][data-modo="chiaro"] { --carta: #F4ECD9; --carta-img: none; }
+html[data-carta="universo"][data-modo="chiaro"][data-u="a"] {
+  --carta: #E8E6E1; --inchiostro: #20242B; --inchiostro2: #4F5560;
+  --filo: #8A8F99; --filo-m: rgba(80,90,105,0.45); --filo-l: rgba(80,90,105,0.22); --ottone: #7C828D;
+  --velina: rgba(60,75,95,0.09); --campo: rgba(255,255,255,0.7);
+}
+html[data-carta="universo"][data-modo="chiaro"][data-u="h"] { --carta: #EEE3CC; --carta-img: url(texture/paper.jpg); }
+html[data-carta="universo"][data-modo="chiaro"][data-u="f"] {
+  --carta: #E5E1C9; --inchiostro: #24281E; --inchiostro2: #54593F;
+  --filo: #8A8757; --filo-m: rgba(100,100,55,0.5); --filo-l: rgba(100,100,55,0.25); --ottone: #7F7C4E;
+  --velina: rgba(80,85,40,0.1);
+}
+html[data-carta="universo"][data-modo="scuro"] { --carta: #1D1E21; }
+html[data-carta="universo"][data-modo="scuro"][data-u="a"] {
+  --carta: #15181D; --inchiostro: #D5DAE2; --inchiostro2: #8E96A3;
+  --filo: #3F4754; --filo-m: rgba(170,190,215,0.26); --filo-l: rgba(170,190,215,0.13); --ottone: #7E8896;
+  --velina: rgba(170,190,215,0.07);
+}
+html[data-carta="universo"][data-modo="scuro"][data-u="h"] { --carta: #1B1611; --inchiostro: #E8DCC2; --inchiostro2: #A89877; }
+html[data-carta="universo"][data-modo="scuro"][data-u="f"] {
+  --carta: #10150F; --inchiostro: #C9DEC3; --inchiostro2: #84987E;
+  --filo: #3B4B34; --filo-m: rgba(150,200,140,0.26); --filo-l: rgba(150,200,140,0.13); --ottone: #6F8767;
+  --velina: rgba(150,200,140,0.07);
+}
+
+/* ============================================================ 3. l'accento */
+/* per universo: le schede di ogni universo hanno il loro colore; le rubriche del libro restano quelle del tema */
+html[data-accento="universo"] .u-a { --accento: #6B2A1F; --bottone: #5A1A15; }
+html[data-accento="universo"] .u-h { --accento: #1F5138; --bottone: #1F4A35; }
+html[data-accento="universo"] .u-f { --accento: #1E3F73; --bottone: #1D3A6B; }
+html[data-accento="universo"] .u-s { --accento: #2B2B33; --bottone: #26262E; }
+html[data-accento="universo"][data-modo="scuro"] .u-a { --accento: #E09383; --bottone: #8A2F23; }
+html[data-accento="universo"][data-modo="scuro"] .u-h { --accento: #8CC7A4; --bottone: #2C6B4C; }
+html[data-accento="universo"][data-modo="scuro"] .u-f { --accento: #94B4E8; --bottone: #2F548F; }
+html[data-accento="universo"][data-modo="scuro"] .u-s { --accento: #C3C3CF; --bottone: #4A4A58; }
+/* un colore solo, per tutto */
+html[data-accento="rosso"] { --accento: #7A211B; --bottone: #7A211B; --rosso: #7A211B; --tasto: #7A211B; --tocco: rgba(122,33,27,0.1); }
+html[data-accento="ottone"] { --accento: #76561B; --bottone: #6F5220; --rosso: #76561B; --tasto: #6F5220; --tocco: rgba(118,86,27,0.12); }
+html[data-accento="verde"] { --accento: #1F5138; --bottone: #1F4A35; --rosso: #1F5138; --tasto: #1F4A35; --tocco: rgba(31,81,56,0.11); }
+html[data-accento="blu"] { --accento: #1E3F73; --bottone: #1D3A6B; --rosso: #1E3F73; --tasto: #1D3A6B; --tocco: rgba(30,63,115,0.1); }
+html[data-accento="prugna"] { --accento: #5B2A5E; --bottone: #532657; --rosso: #5B2A5E; --tasto: #532657; --tocco: rgba(91,42,94,0.1); }
+html[data-accento="ardesia"] { --accento: #2F3A45; --bottone: #2F3A45; --rosso: #2F3A45; --tasto: #2F3A45; --tocco: rgba(47,58,69,0.1); }
+html[data-accento="rosso"][data-modo="scuro"] { --accento: #E09383; --bottone: #8E352B; --rosso: #E09383; --tasto: #8E352B; --tocco: rgba(224,147,131,0.14); }
+html[data-accento="ottone"][data-modo="scuro"] { --accento: #D9B77A; --bottone: #7A5E2A; --rosso: #D9B77A; --tasto: #7A5E2A; --tocco: rgba(217,183,122,0.14); }
+html[data-accento="verde"][data-modo="scuro"] { --accento: #8CC7A4; --bottone: #2C6B4C; --rosso: #8CC7A4; --tasto: #2C6B4C; --tocco: rgba(140,199,164,0.13); }
+html[data-accento="blu"][data-modo="scuro"] { --accento: #94B4E8; --bottone: #2F548F; --rosso: #94B4E8; --tasto: #2F548F; --tocco: rgba(148,180,232,0.13); }
+html[data-accento="prugna"][data-modo="scuro"] { --accento: #CFA0D3; --bottone: #6E3A72; --rosso: #CFA0D3; --tasto: #6E3A72; --tocco: rgba(207,160,211,0.13); }
+html[data-accento="ardesia"][data-modo="scuro"] { --accento: #B4C0CC; --bottone: #4A5866; --rosso: #B4C0CC; --tasto: #4A5866; --tocco: rgba(180,192,204,0.13); }
+
+/* ============================================================ 4. sfondo in tinta: niente legno, superfici piane */
+html.piatto {
+  --fuori: #E6E1D6; --banco: #F3EFE6; --banco2: #FBF9F4;
+  --riga: rgba(40,30,20,0.6); --riga-l: rgba(40,30,20,0.16);
+  --chiaro: #1F1B16; --chiaro2: #6A6052; --titolo: #1F1B16;
+  --crema: #1F1B16; --ombra: rgba(0,0,0,0.26); --fondale: none;
+  --barra-colore: var(--banco2);
+}
+html.piatto[data-modo="scuro"] {
+  --fuori: #0B0B0C; --banco: #131314; --banco2: #1B1B1D;
+  --riga: rgba(255,255,255,0.3); --riga-l: rgba(255,255,255,0.12);
+  --chiaro: #E4DFD5; --chiaro2: #9A958B; --titolo: #E4DFD5;
+  --crema: #E4DFD5; --ombra: rgba(0,0,0,0.6);
+}
+
+/* ============================================================ 5. sfondo dell'universo: ogni universo ha il suo, sempre scuro */
+html[data-sfondo="universo"] {
+  --fuori: #08090C; --banco: #0E1015; --banco2: #15181F;
+  --riga: rgba(210,215,230,0.34); --riga-l: rgba(210,215,230,0.13);
+  --chiaro: #DCDDE6; --chiaro2: #9092A0; --titolo: #E6E2D4;
+  --crema: #DCDDE6; --ombra: rgba(0,0,0,0.6);
+  --fondale: radial-gradient(1.3px 1.3px at 23px 31px, rgba(255,255,255,0.5) 50%, transparent 52%),
+             radial-gradient(1px 1px at 131px 77px, rgba(255,255,255,0.36) 50%, transparent 52%),
+             radial-gradient(1.2px 1.2px at 83px 149px, rgba(255,255,255,0.3) 50%, transparent 52%);
+  --fondale-passo: 190px 190px;
+  --alone: rgba(150,160,200,0.16);
+}
+/* inverno e brace: acciaio freddo, neve fine */
+html[data-sfondo="universo"][data-u="a"] {
+  --fuori: #07090C; --banco: #0F1319; --banco2: #171D26;
+  --riga: rgba(190,205,225,0.36); --riga-l: rgba(190,205,225,0.13);
+  --chiaro: #DCE3EC; --chiaro2: #8D98A8; --titolo: #E2C078; --crema: #DCE3EC;
+  --fondale: radial-gradient(1.4px 1.4px at 17px 23px, rgba(255,255,255,0.3) 50%, transparent 52%),
+             radial-gradient(1px 1px at 97px 61px, rgba(255,255,255,0.22) 50%, transparent 52%),
+             radial-gradient(1.6px 1.6px at 61px 127px, rgba(255,255,255,0.17) 50%, transparent 52%),
+             radial-gradient(1px 1px at 143px 151px, rgba(255,255,255,0.24) 50%, transparent 52%);
+  --fondale-passo: 170px 170px;
+  --alone: rgba(130,165,215,0.2);
+}
+/* notte e candele: verde quasi nero, oro, stelle */
+html[data-sfondo="universo"][data-u="h"] {
+  --fuori: #070A08; --banco: #0D1410; --banco2: #141E18;
+  --riga: rgba(217,180,95,0.45); --riga-l: rgba(217,180,95,0.16);
+  --chiaro: #EADFC4; --chiaro2: #A39A80; --titolo: #D9B45F; --crema: #EADFC4;
+  --fondale: radial-gradient(1.3px 1.3px at 29px 37px, rgba(255,236,180,0.5) 50%, transparent 52%),
+             radial-gradient(1px 1px at 151px 89px, rgba(255,236,180,0.34) 50%, transparent 52%),
+             radial-gradient(1.1px 1.1px at 89px 173px, rgba(255,236,180,0.28) 50%, transparent 52%);
+  --fondale-passo: 210px 210px;
+  --alone: rgba(240,200,120,0.17);
+}
+/* vecchio terminale: verde oliva, righe del tubo catodico, giallo */
+html[data-sfondo="universo"][data-u="f"] {
+  --fuori: #070906; --banco: #10140E; --banco2: #181E14;
+  --riga: rgba(244,201,47,0.5); --riga-l: rgba(170,210,150,0.16);
+  --chiaro: #D5E2C6; --chiaro2: #8FA084; --titolo: #F4C92F; --crema: #D5E2C6;
+  --fondale: repeating-linear-gradient(0deg, rgba(150,240,160,0.045) 0, rgba(150,240,160,0.045) 1px, transparent 1px, transparent 3px);
+  --fondale-passo: auto;
+  --alone: rgba(130,220,140,0.14);
+}
+/* con l'accento «per universo» anche le rubriche del libro prendono il colore dell'universo */
+html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="a"] { --rosso: #8C2B1D; --tasto: #7A2418; --accento: #8C2B1D; --tocco: rgba(140,43,29,0.1); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="h"] { --rosso: #1F5138; --tasto: #1F4A35; --accento: #1F5138; --tocco: rgba(31,81,56,0.11); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="f"] { --rosso: #1E3F73; --tasto: #1D3A6B; --accento: #1E3F73; --tocco: rgba(30,63,115,0.1); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="a"] { --rosso: #E58F78; --tasto: #8A2F23; --accento: #E58F78; --tocco: rgba(229,143,120,0.14); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="h"] { --rosso: #D9B45F; --tasto: #2C6B4C; --accento: #D9B45F; --tocco: rgba(217,180,95,0.13); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="f"] { --rosso: #E7C64A; --tasto: #2F548F; --accento: #E7C64A; --tocco: rgba(231,198,74,0.13); }
+
+/* ============================================================ 6. come cambia la biblioteca senza il legno */
+html.piatto, html.piatto body { background-color: var(--fuori); }
+html.piatto body.v-lettura { background-image: none; background-color: var(--fuori); }
+html.piatto body.v-scaffale, html.piatto body.v-saga, html.piatto body.v-impostazioni, html.piatto body.v-chiave { color: var(--chiaro); }
+html.piatto .tx-rail, html.piatto .tx-plank, html.piatto .tx-back, html.piatto .tx-up { background-image: none; background-color: transparent; }
+html.piatto .mobile { background-color: var(--banco); background-image: var(--fondale); background-size: var(--fondale-passo, auto); box-shadow: none; padding: 0 16px; }
+html[data-sfondo="universo"] .mobile { isolation: isolate; }
+html[data-sfondo="universo"] body.v-lettura { background-image: var(--fondale); background-size: var(--fondale-passo, auto); }
+html[data-sfondo="universo"] .mobile::before {
+  content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 420px; pointer-events: none;
+  background: radial-gradient(ellipse 85% 100% at 50% 0, var(--alone), transparent 72%);
+}
+html.piatto .montante { display: none; }
+html.piatto .cornice { margin: 0 -16px; background-color: var(--banco2); box-shadow: 0 1px 0 var(--riga-l); }
+html.piatto .targa { background: none; box-shadow: none; text-shadow: none; color: var(--titolo); }
+html.piatto .targa.grande { letter-spacing: 0.05em; }
+html.piatto .universi { margin: 0 -16px; box-shadow: 0 1px 0 var(--riga-l); }
+html.piatto .linguetta span { color: var(--chiaro2); }
+html.piatto .linguetta[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--titolo); }
+html.piatto .linguetta[aria-current="true"] span { color: var(--titolo); padding: 3px 9px; font-size: 15px; line-height: 19px; }
+html.piatto .binario { padding: 0 2px; box-shadow: none; }
+html.piatto .binario .targa { padding-left: 0; padding-right: 0; font-size: 19px; line-height: 23px; }
+html.piatto .binario .conto { color: var(--chiaro2); font-family: var(--sans); font-size: 13px; }
+html.piatto .fondo { padding: 0 2px; box-shadow: none; }
+html.piatto .asse { min-height: 0; padding: 7px 2px 18px; align-items: flex-start; border-top: 2px solid var(--riga); box-shadow: none; }
+html.piatto .asse.sottile { height: 0; padding: 0; margin-bottom: 8px; }
+html.piatto .etichetta, html.piatto .etichetta-volume { background: none; border: 0; box-shadow: none; color: var(--chiaro); padding-top: 0; }
+html.piatto .etichetta { align-items: flex-start; }
+html.piatto .etichetta-volume { justify-content: flex-start; }
+html.piatto .etichetta-volume .r1 { color: var(--chiaro2); }
+html.piatto .tomo { box-shadow: 2px 1px 5px var(--ombra); }
+html.piatto .dorso { box-shadow: 1px 0 2px var(--ombra); }
+html.piatto .riprendi::before, html.piatto .ripiano-saga .fondo::before { display: none; }
+html.piatto .cartiglio, html.piatto .scheda, html.piatto .chiave-scheda { box-shadow: 0 1px 4px var(--ombra); }
+html.piatto .asse.volumi { padding: 7px var(--bordo) 12px; }
+html.piatto .ripiano-saga.solo .asse.volumi { padding: 0; }
+html.piatto .sotto { padding-left: 0; padding-right: 0; box-shadow: none; }
+html.piatto .zoccolo { box-shadow: none; }
+html.piatto .scorta { color: var(--chiaro2); }
+html.piatto .chiave-corpo { box-shadow: none; }
+html.piatto .barra { background-color: var(--banco2); box-shadow: 0 1px 0 var(--riga-l), 0 2px 8px var(--ombra); }
+html.piatto .pagina { box-shadow: 0 0 0 1px var(--riga-l); }
+html.piatto .icona[aria-expanded="true"] { background: var(--riga-l); }
+html.piatto :focus-visible { outline-color: var(--chiaro); }
+html.piatto .pannello, html.piatto .avviso { box-shadow: 0 6px 18px var(--ombra); }
+
+@media (min-width: 900px) {
+  html.piatto .mobile { padding: 0 26px; }
+  html.piatto .cornice, html.piatto .universi { margin: 0 -26px; }
+  html.piatto .linguetta[aria-current="true"] span { font-size: 17px; line-height: 21px; padding: 4px 12px; }
+  html.piatto .binario .targa { font-size: 22px; line-height: 26px; }
+  html.piatto .asse { padding: 8px 2px 22px; }
+}

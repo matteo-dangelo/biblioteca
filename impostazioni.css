@@ -1,0 +1,73 @@
+/* Biblioteca MDA, impostazioni: la pagina e i comandi (gli stessi stanno nel pannello «Aa» del libro).
+   I colori vengono dalle variabili del tema (base.css, temi.css): la pagina mostra da sé l'aspetto scelto. */
+
+body.v-impostazioni { color: #F1E6D0; }
+#vista-impostazioni .cornice { position: sticky; top: 0; z-index: 4; }
+#impostazioni-corpo { flex: 1 0 auto; }
+.imp { box-sizing: border-box; max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.imp .scheda { max-width: none; width: 100%; padding: 16px 16px 20px; }
+.imp h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 28px; line-height: 32px; }
+.imp .scheda p.nota { margin: 4px 0 14px; font-family: var(--sans); font-size: 13.5px; line-height: 19px; color: var(--inchiostro2); }
+.imp h3 { margin: 20px 0 8px; font: 600 12.5px/18px var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accento); }
+
+/* ------------------------------------------------------------ scelte: una fra poche */
+.scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.scelta {
+  flex: 1 1 0; box-sizing: border-box; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--filo); border-radius: 3px;
+  background: none; color: var(--inchiostro); font: 600 14.5px/1.2 var(--sans); cursor: pointer;
+}
+.scelta[aria-pressed="true"] { background: var(--tasto); border-color: var(--tasto); color: var(--tasto-testo); }
+.scelte.colonna { flex-direction: column; }
+.scelte.colonna .scelta { flex: none; padding: 8px 14px; text-align: left; font: 500 19px/1.25 var(--serif); }
+.scelta.larga { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.scelta.larga .quanti { margin: 0; font: 600 13px/1.2 var(--sans); color: inherit; opacity: 0.75; }
+
+/* ------------------------------------------------------------ campioni di colore */
+.campioni { display: flex; flex-wrap: wrap; gap: 4px 2px; }
+.campione {
+  box-sizing: border-box; width: 62px; min-height: 66px; padding: 4px 0 2px; border: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--inchiostro2);
+}
+.campione .tondo { box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--filo); }
+.campione .nome { font: 600 10.5px/1.15 var(--sans); text-align: center; }
+.campione[aria-pressed="true"] { color: var(--inchiostro); }
+.campione[aria-pressed="true"] .tondo { box-shadow: 0 0 0 2px var(--carta), 0 0 0 4px var(--inchiostro); }
+
+/* ------------------------------------------------------------ temi pronti */
+.temi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tema {
+  box-sizing: border-box; padding: 0; border: 1px solid var(--filo); border-radius: 4px; background: none; overflow: hidden;
+  color: var(--inchiostro); cursor: pointer; text-align: left; display: flex; flex-direction: column;
+}
+.tema .anteprima { display: flex; height: 68px; }
+.tema .striscia { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+.tema .foglio {
+  box-sizing: border-box; width: 62%; max-width: 86px; height: 48px; padding: 9px 9px 0; border-radius: 2px 2px 0 0;
+  display: flex; flex-direction: column; gap: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.35);
+}
+.tema .foglio i { display: block; height: 3px; border-radius: 1px; opacity: 0.8; }
+.tema .foglio i:first-child { width: 42%; height: 4px; margin: 0 auto 2px; opacity: 1; }
+.tema .foglio i:last-child { width: 70%; }
+.tema .nome { display: block; padding: 9px 10px 10px; border-top: 1px solid var(--filo-l); font: 600 14px/1.2 var(--sans); }
+.tema[aria-pressed="true"] { border-color: var(--inchiostro); box-shadow: 0 0 0 1px var(--inchiostro); }
+.tema[aria-pressed="true"] .nome::after { content: ' \2713'; color: var(--accento); }
+
+/* ------------------------------------------------------------ grandezza e saggio */
+.riga-corpo { display: flex; align-items: center; gap: 6px; }
+.riga-corpo input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--rosso); cursor: pointer; }
+.saggio {
+  margin-top: 20px; padding: 18px 18px 20px; border: 1px solid var(--filo-m); border-radius: 2px;
+  font-family: var(--serif); font-size: calc(var(--corpo) * var(--scala)); line-height: var(--interlinea);
+}
+.saggio .numero { margin-bottom: 0.7em; }
+.imp .scheda .saggio p { margin: 0; font: inherit; text-indent: 1.3em; text-align: var(--allinea); hyphens: auto; -webkit-hyphens: auto; }
+.imp .scheda .saggio p.primo { text-indent: 0; }
+.da-capo {
+  align-self: center; min-height: 44px; margin: 2px 0 6px; padding: 0 18px; border: 1px solid currentColor; border-radius: 3px;
+  background: none; color: inherit; opacity: 0.85; font: 600 14px/1 var(--sans); cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .imp .scheda { padding: 22px 26px 26px; }
+  .temi { grid-template-columns: repeat(4, 1fr); }
+}

@@ -459,14 +459,79 @@
   document.addEventListener('keydown', function (e) { toccato = true; if (e.key === 'Escape') chiudi(); });
   document.addEventListener('mousedown', function () { toccato = true; });
   $('apri-corpo').addEventListener('click', function () { apriPannello('pannello-corpo', this); });
+
+  // Nel pannello «Aa», sotto la grandezza: carattere, righe, chiaro o scuro, carta (gli stessi delle impostazioni).
+  var aspetto = window.Aspetto;
+  aspetto.gruppo('carattere', $('corpo-carattere'));
+  aspetto.gruppo('interlinea', $('corpo-righe'));
+  aspetto.gruppo('allinea', $('corpo-allinea'));
+  aspetto.gruppo('modo', $('corpo-modo'));
+  aspetto.gruppo('carta', $('corpo-carta'));
+  $('corpo-tutte').addEventListener('click', function () {
+    // la voce del pannello nella cronologia diventa quella delle impostazioni: da lì «indietro» torna al libro
+    var eraInStoria = inStoria;
+    inStoria = false;
+    nascondi();
+    window.App.vai({ vista: 'impostazioni' }, eraInStoria ? 'sopra' : false);
+  });
+  // Quando l'aspetto cambia (carattere, righe...) il testo si ridispone: la riga che si stava leggendo resta dov'era.
+  var fermo = null;
+  function rimetti() {
+    if (!fermo || !libro || !fermo.el.isConnected) return;
+    var r = fermo.el.getBoundingClientRect();
+    var d = r.top + fermo.f * r.height - fermo.y;
+    if (Math.abs(d) > 0.5) { window.scrollBy(0, d); ultimoY = window.scrollY; }
+  }
+  aspetto.ascolta(function () {
+    fermo = libro && pronto ? alla(RIGA) : null;
+    if (fermo) { var r = fermo.el.getBoundingClientRect(); if (r.top > fermo.y) fermo.y = r.top; }   // in cima al libro il primo blocco sta sotto la riga
+  }, function () {
+    if (!fermo) return;
+    var questo = fermo;
+    rimetti();
+    riempiFondo();
+    aggiornaFolio();
+    // un carattere nuovo arriva dopo un momento: quando c'è, si rimette il punto un'altra volta
+    if (document.fonts && document.fonts.ready) {
+      var poi = function () { if (fermo === questo) { rimetti(); riempiFondo(); aggiornaFolio(); segna(); } };
+      window.setTimeout(function () { document.fonts.ready.then(poi, poi); }, 60);
+    }
+    segna();
+  });
+  // L'indice ha due elenchi: i capitoli e i momenti chiave del libro (la scaletta della sua scheda).
+  var momenti = [], elenco = 'capitoli';      // l'elenco in vista resta quello scelto, da un libro all'altro
+  function segnaQui() {                        // in ogni elenco, la voce del punto in cui si è
+    var p = alla(RIGA), qui = p ? p.c : 0, i;
+    var voci = $('indice-lista').querySelectorAll('button');
+    for (i = 0; i < voci.length; i++) {
+      if (i === qui) voci[i].setAttribute('aria-current', 'true'); else voci[i].removeAttribute('aria-current');
+    }
+    var ora = -1;                              // l'ultimo momento cominciato prima di questo punto
+    p = alla(RIGA + 8) || p;                   // qualche punto più giù: dopo un salto la scena comincia proprio sulla riga
+    if (p) momenti.forEach(function (m, k) { if (m.c < p.c || (m.c === p.c && m.b <= p.b)) ora = k; });
+    var scene = $('momenti-lista').querySelectorAll('button');
+    for (i = 0; i < scene.length; i++) {
+      if (i === ora) scene[i].setAttribute('aria-current', 'true'); else scene[i].removeAttribute('aria-current');
+    }
+    var voce = elenco === 'momenti' ? scene[Math.max(ora, 0)] : voci[qui];
+    if (voce) voce.scrollIntoView({ block: 'center' });
+  }
+  function mostraElenco(quale) {
+    elenco = quale;
+    var cap = quale !== 'momenti' || !momenti.length;
+    $('scheda-capitoli').setAttribute('aria-selected', String(cap));
+    $('scheda-momenti').setAttribute('aria-selected', String(!cap));
+    $('indice-capitoli').hidden = !cap;
+    $('indice-momenti').hidden = cap;
+  }
+  $('scheda-capitoli').addEventListener('click', function () { mostraElenco('capitoli'); $('pannello-indice').scrollTop = 0; segnaQui(); });
+  $('scheda-momenti').addEventListener('click', function () { mostraElenco('momenti'); $('pannello-indice').scrollTop = 0; segnaQui(); });
+
   $('apri-indice').addEventListener('click', function () {
     apriPannello('pannello-indice', this);
     if (!aperto) return;
-    var p = alla(RIGA), qui = p ? p.c : 0, voci = $('indice-lista').querySelectorAll('button');
-    for (var i = 0; i < voci.length; i++) {
-      if (i === qui) voci[i].setAttribute('aria-current', 'true'); else voci[i].removeAttribute('aria-current');
-    }
-    if (voci[qui]) voci[qui].scrollIntoView({ block: 'center' });
+    mostraElenco(elenco);
+    segnaQui();
     $('vai-pagina').hidden = !pagine;
     if (pagine) {
       $('pagina-campo').min = pagine.prima; $('pagina-campo').max = pagine.ultima;
@@ -499,6 +564,24 @@
       b.addEventListener('click', function () { chiudi(); vai(i, -1, 0); segna(); });
       li.appendChild(b); lista.appendChild(li);
     });
+
+    // i momenti chiave: gli stessi della scheda del libro, con la pagina; uno porta a quella scena
+    momenti = (window.Scaffale.momentiDi(libro.id) || []).filter(function (m) {
+      return m.c >= 0 && m.c < n && m.b >= -1 && m.b < libro.capitoli[m.c].blocchi.length;
+    });
+    var scene = $('momenti-lista');
+    scene.textContent = '';
+    momenti.forEach(function (m) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      var tit = document.createElement('span'); tit.className = 't'; tit.textContent = m.t;
+      var pg = document.createElement('span'); pg.className = 'p'; pg.textContent = m.p;
+      b.appendChild(tit); b.appendChild(pg);
+      b.addEventListener('click', function () { chiudi(); vai(m.c, m.b, 0); segna(); });
+      li.appendChild(b); scene.appendChild(li);
+    });
+    $('indice-schede').hidden = !momenti.length;
+    mostraElenco(elenco);
   }
 
   // ------------------------------------------------------------ ricerca nel libro
@@ -653,8 +736,7 @@
     larghezza = window.innerWidth;
     document.title = libro.titolo + (libro.sottotitolo ? ' \u00b7 ' + libro.sottotitolo : '');
     $('barra-titolo').textContent = libro.titolo;
-    var salvato = parseFloat(memoria.leggi(CHIAVE.corpo));
-    corpo = salvato >= CORPO_MIN && salvato <= CORPO_MAX ? salvato : (window.innerWidth >= 900 ? 21 : 19);
+    corpo = aspetto.corpo();           // la grandezza salvata, o quella di partenza per questo schermo
     radice.style.setProperty('--corpo', corpo + 'px');
     cursore.min = CORPO_MIN; cursore.max = CORPO_MAX; cursore.value = Math.round(corpo);
     faiIndice(copertina);

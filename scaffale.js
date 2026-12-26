@@ -1,6 +1,8 @@
 /* Biblioteca MDA, scaffale e pagina della saga.
 
-   Lo scaffale: un ripiano per riga, saghe una accanto all'altra finché ci stanno. Ogni saga è il
+   Lo scaffale mostra un universo alla volta: all'apertura quello predefinito (impostazioni), gli altri
+   si raggiungono dalle linguette in cima. Dentro l'universo, due gruppi: le saghe (opere di più libri)
+   e i libri singoli. Un ripiano per riga, opere una accanto all'altra finché ci stanno. Ogni saga è il
    suo primo tomo di fronte, con accanto i dorsi numerati degli altri volumi, e sotto la sua
    etichetta sul bordo del ripiano. In cima, se c'è un segnalibro, il libro che si sta leggendo.
 
@@ -13,6 +15,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var catalogo = null;
+  var corrente = '';                 // l'universo sullo scaffale: all'inizio quello predefinito
   var PAROLE = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
                 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
@@ -40,7 +43,6 @@
     var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
     svg.setAttribute('class', 'nastrino'); svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    svg.setAttribute('fill', '#A3232D');
     p.setAttribute('d', 'M0 0h' + w + 'v' + h + 'l-' + (w / 2) + '-' + Math.round(w * 0.55) + '-' + (w / 2) + ' ' + Math.round(w * 0.55) + 'z');
     svg.appendChild(p);
     return svg;
@@ -56,6 +58,12 @@
   // ------------------------------------------------------------ dati
   function ogniLibro(f) {
     catalogo.universi.forEach(function (u) { u.saghe.forEach(function (s) { s.libri.forEach(function (b) { f(b, s, u); }); }); });
+  }
+  function pieni() { return catalogo.universi.filter(function (u) { return u.saghe.length; }); }
+  function universoCorrente() {
+    var tutti = pieni(), u = null;
+    tutti.forEach(function (x) { if (x.id === corrente) u = x; });
+    return u || tutti[0] || null;
   }
   function trovaSaga(id) {
     var t = null;
@@ -141,66 +149,107 @@
     return b;
   }
 
+  // Le linguette degli universi: quella in uso è una targa, le altre si toccano per cambiare.
+  function linguette(u) {
+    var nav = $('universi'), tutti = pieni();
+    nav.textContent = '';
+    nav.hidden = tutti.length < 2;
+    var dentro = el('div', 'dentro');
+    tutti.forEach(function (x) {
+      var b = bottone('linguetta');
+      b.dataset.u = x.id;
+      b.appendChild(el('span', x === u ? 'targa piccola' : '', x.nome));
+      if (x === u) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () {
+        if (corrente === x.id) return;
+        corrente = x.id;
+        window.Aspetto.vedi(x.sigla);
+        disegnaScaffale();
+      });
+      dentro.appendChild(b);
+    });
+    nav.appendChild(dentro);
+    var attiva = nav.querySelector('[aria-current]');
+    if (attiva) nav.scrollLeft = attiva.offsetLeft - (nav.clientWidth - attiva.offsetWidth) / 2;
+  }
+
+  // I ripiani di un gruppo di opere: una accanto all'altra finché ci stanno, poi a capo.
+  function ripiani(sez, opere, m) {
+    var larga = function (n, sottile) { return m.tw + (n - 1) * ((sottile ? m.st : m.sw) + 1); };
+    // quanto spazio c'è su un ripiano: si misura un ripiano vuoto
+    var prova = el('div', 'fondo');
+    sez.appendChild(prova);
+    var stile = window.getComputedStyle(prova);
+    var spazio = parseFloat(stile.columnGap) || 10, W = prova.clientWidth - parseFloat(stile.paddingLeft) - parseFloat(stile.paddingRight);
+    sez.removeChild(prova);
+
+    // l'etichetta non spezza mai una parola: un'opera di un tomo solo dal titolo fatto di una parola lunga
+    // prende un posto largo quanto la sua parola più lunga, con il tomo al centro
+    var metro = el('div', 'metro');
+    var parole = opere.map(function (s) {
+      return s.titolo.split(/\s+/).map(function (p) { var e = el('span', 'etichetta', p); metro.appendChild(e); return e; });
+    });
+    sez.appendChild(metro);
+    var minime = parole.map(function (ps) { return Math.max.apply(null, ps.map(function (e) { return Math.ceil(e.getBoundingClientRect().width); })); });
+    sez.removeChild(metro);
+
+    var righe = [], riga = [], usato = 0;
+    opere.forEach(function (s, i) {
+      var n = s.libri.length, sottile = !!s.raccolta, w = larga(n, sottile);
+      if (w > W && !sottile) { sottile = true; w = larga(n, true); }
+      w = Math.min(W, Math.max(w, minime[i]));
+      if (riga.length && usato + spazio + w > W) { righe.push(riga); riga = []; usato = 0; }
+      usato += (riga.length ? spazio : 0) + w;
+      riga.push({ saga: s, w: w, sottile: sottile });
+    });
+    if (riga.length) righe.push(riga);
+
+    righe.forEach(function (r) {
+      var fondo = el('div', 'fondo tx-back'), asse = el('div', 'asse tx-plank');
+      r.forEach(function (v) {
+        var g = gruppo(v);
+        g.style.width = v.w + 'px';
+        fondo.appendChild(g);
+        var e = el('div', 'etichetta', v.saga.titolo);
+        e.style.width = v.w + 'px';
+        e.addEventListener('click', function () { window.App.vai({ vista: 'saga', id: v.saga.id }); });
+        asse.appendChild(e);
+      });
+      sez.appendChild(fondo); sez.appendChild(asse);
+    });
+  }
+
   function disegnaScaffale() {
     var corpo = $('scaffale-corpo'), mobile = corpo.parentNode;
     corpo.textContent = '';
+    var u = universoCorrente();
+    if (!u) { $('universi').hidden = true; return; }
+    corrente = u.id;
+    linguette(u);
     var cs = window.getComputedStyle(mobile);
     var m = { tw: parseFloat(cs.getPropertyValue('--tw')), sw: parseFloat(cs.getPropertyValue('--sw')), st: parseFloat(cs.getPropertyValue('--st')) };
-    var larga = function (n, sottile) { return m.tw + (n - 1) * ((sottile ? m.st : m.sw) + 1); };
 
     var ul = ultimaLettura();
     if (ul) corpo.appendChild(riprendi(ul));
 
-    catalogo.universi.forEach(function (u) {
-      if (!u.saghe.length) return;
-      var sez = el('section', 'universo u-' + u.sigla);
+    // le saghe da una parte, i libri singoli dall'altra
+    var saghe = u.saghe.filter(function (s) { return s.libri.length > 1; });
+    var singoli = u.saghe.filter(function (s) { return s.libri.length === 1; });
+    var libriDi = function (opere) { return opere.reduce(function (t, s) { return t + s.libri.length; }, 0); };
+    var raccolte = saghe.some(function (s) { return s.raccolta; });
+    [{ id: 'saghe', nome: raccolte ? 'Sagas and collections' : 'Sagas', opere: saghe,
+       conto: saghe.length + (saghe.length === 1 ? ' saga' : ' sagas') + ' \u00b7 ' + libriDi(saghe) + ' books' },
+     { id: 'singoli', nome: 'Single books', opere: singoli,
+       conto: singoli.length + (singoli.length === 1 ? ' book' : ' books') }
+    ].forEach(function (g) {
+      if (!g.opere.length) return;
+      var sez = el('section', 'universo gruppo-' + g.id + ' u-' + u.sigla);
       var bin = el('div', 'binario tx-rail');
-      bin.appendChild(el('h2', 'targa piccola', u.nome));
-      bin.appendChild(el('div', 'conto', u.libri + (u.libri === 1 ? ' book' : ' books')));
+      bin.appendChild(el('h2', 'targa piccola', g.nome));
+      bin.appendChild(el('div', 'conto', g.conto));
       sez.appendChild(bin);
       corpo.appendChild(sez);
-
-      // quanto spazio c'è su un ripiano: si misura un ripiano vuoto
-      var prova = el('div', 'fondo');
-      sez.appendChild(prova);
-      var stile = window.getComputedStyle(prova);
-      var spazio = parseFloat(stile.columnGap) || 10, W = prova.clientWidth - 2 * (parseFloat(stile.paddingLeft) || 12);
-      sez.removeChild(prova);
-
-      // l'etichetta non spezza mai una parola: un'opera di un tomo solo dal titolo fatto di una parola lunga
-      // prende un posto largo quanto la sua parola più lunga, con il tomo al centro
-      var metro = el('div', 'metro');
-      var parole = u.saghe.map(function (s) {
-        return s.titolo.split(/\s+/).map(function (p) { var m = el('span', 'etichetta', p); metro.appendChild(m); return m; });
-      });
-      sez.appendChild(metro);
-      var minime = parole.map(function (ps) { return Math.max.apply(null, ps.map(function (m) { return Math.ceil(m.getBoundingClientRect().width); })); });
-      sez.removeChild(metro);
-
-      var righe = [], riga = [], usato = 0;
-      u.saghe.forEach(function (s, i) {
-        var n = s.libri.length, sottile = !!s.raccolta, w = larga(n, sottile);
-        if (w > W && !sottile) { sottile = true; w = larga(n, true); }
-        w = Math.min(W, Math.max(w, minime[i]));
-        if (riga.length && usato + spazio + w > W) { righe.push(riga); riga = []; usato = 0; }
-        usato += (riga.length ? spazio : 0) + w;
-        riga.push({ saga: s, w: w, sottile: sottile });
-      });
-      if (riga.length) righe.push(riga);
-
-      righe.forEach(function (r) {
-        var fondo = el('div', 'fondo tx-back'), asse = el('div', 'asse tx-plank');
-        r.forEach(function (v) {
-          var g = gruppo(v);
-          g.style.width = v.w + 'px';
-          fondo.appendChild(g);
-          var e = el('div', 'etichetta', v.saga.titolo);
-          e.style.width = v.w + 'px';
-          e.addEventListener('click', function () { window.App.vai({ vista: 'saga', id: v.saga.id }); });
-          asse.appendChild(e);
-        });
-        sez.appendChild(fondo); sez.appendChild(asse);
-      });
+      ripiani(sez, g.opere, m);
     });
   }
 
@@ -222,6 +271,7 @@
     var s = t.saga, u = t.universo, corpo = $('saga-corpo');
     corpo.textContent = '';
     corpo.className = 'u-' + u.sigla;
+    corrente = u.id;                   // tornando allo scaffale si ritrova questo universo
     $('saga-universo').textContent = u.nome;
     $('saga-indietro').setAttribute('aria-label', 'Back to the library');
     var ul = ultimaLettura(s), segnato = null, piu = s.libri.length > 1;
@@ -282,6 +332,7 @@
     var b = t.libro, s = t.saga, u = t.universo, corpo = $('saga-corpo');
     corpo.textContent = '';
     corpo.className = 'u-' + u.sigla;
+    corrente = u.id;
     $('saga-universo').textContent = u.nome;
     $('saga-indietro').setAttribute('aria-label', 'Back to ' + s.titolo);
     var segno = window.Memoria.segno(b.id), due = b.riga1 && b.riga2;
@@ -315,7 +366,21 @@
   }
 
   window.Scaffale = {
-    prepara: function (c) { catalogo = c; },
+    prepara: function (c) {
+      catalogo = c;
+      corrente = window.Aspetto.universo();
+      var u = universoCorrente();
+      if (u) window.Aspetto.ricordaSigla(u.sigla);     // così al prossimo avvio il tema dell'universo c'è dal primo disegno
+    },
+    universi: function () { return pieni().map(function (u) { return { id: u.id, nome: u.nome, sigla: u.sigla, libri: u.libri }; }); },
+    vaiUniverso: function (id) { corrente = id; },
+    // la sigla dell'universo che una vista fa vedere: serve ai temi «per universo»
+    siglaDi: function (s) {
+      var t = s.vista === 'saga' ? trovaSaga(s.id) : (s.vista === 'libro' || s.vista === 'lettura') ? trovaLibro(s.id) : null;
+      var u = t ? t.universo : universoCorrente();
+      return u ? u.sigla : '';
+    },
+    momentiDi: function (id) { var t = trovaLibro(id); return t && t.libro.scaletta ? t.libro.scaletta : []; },
     mostra: disegnaScaffale,
     mostraSaga: disegnaSaga,            // restituisce il titolo della saga, o '' se non esiste
     haSaga: function (id) { return !!trovaSaga(id); },

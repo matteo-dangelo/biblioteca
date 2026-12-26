@@ -23,6 +23,7 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 }
 #vista-saga .cornice { position: sticky; top: 0; z-index: 4; }
 .cornice .indietro { position: absolute; left: 0; top: 10px; }
+.cornice .ingranaggio { position: absolute; right: 0; top: 10px; }
 .targa {
   margin: 0; border-radius: 2px;
   background: linear-gradient(180deg, #EBD39C 0%, #CBAA69 45%, #A6824A 100%);
@@ -38,11 +39,28 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 .zoccolo { flex: none; height: 44px; box-shadow: inset 0 3px 5px rgba(0,0,0,0.6); }
 .zoccolo.alto { height: 56px; }
 
-/* colori per universo: l'oro dei dorsi e l'accento della scheda */
-.u-a { --oro: #E2C078; --accento: #6B2A1F; --bottone: #5A1A15; }
-.u-h { --oro: #D9B45F; --accento: #1F5138; --bottone: #1F4A35; }
-.u-f { --oro: #F4C92F; --accento: #1E3F73; --bottone: #1D3A6B; }
-.u-s { --oro: #D8D2C4; --accento: #2B2B33; --bottone: #26262E; }
+/* colori per universo: l'oro dei dorsi */
+.u-a { --oro: #E2C078; }
+.u-h { --oro: #D9B45F; }
+.u-f { --oro: #F4C92F; }
+.u-s { --oro: #D8D2C4; }
+/* l'accento della scheda segue l'universo solo se le impostazioni dicono così (temi.css) */
+
+/* ------------------------------------------------------------ gli universi: sullo scaffale ce n'è uno, da qui si cambia */
+.universi {
+  flex: none; box-sizing: border-box; height: 50px; display: flex; align-items: center;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+  box-shadow: inset 0 1px 0 rgba(255,220,170,0.25), inset 0 -3px 4px rgba(0,0,0,0.6);
+}
+.universi::-webkit-scrollbar { display: none; }
+.universi .dentro { display: flex; align-items: center; gap: 2px; margin: 0 auto; padding: 0 6px; }
+.linguetta { flex: none; height: 46px; margin: 0; padding: 0 3px; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.linguetta span {
+  display: block; padding: 3px 8px; white-space: nowrap;
+  font-family: var(--serif); font-weight: 600; font-size: 15px; line-height: 19px; letter-spacing: 0.02em; color: rgba(235,211,156,0.86);
+}
+.linguetta[aria-current="true"] { cursor: default; }
+.linguetta .targa.piccola { padding: 3px 9px; letter-spacing: 0.02em; }
 
 /* ------------------------------------------------------------ pezzi dello scaffale */
 .binario {
@@ -111,10 +129,10 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 .riprendi-tomo .nastrino { left: 74px; }
 .cartiglio {
   position: relative; flex: 1; min-width: 0; max-width: 520px; align-self: center; box-sizing: border-box; margin: 0; padding: 12px 14px 13px; cursor: pointer;
-  border: 1px solid #8F6E3C; box-shadow: 0 5px 10px rgba(0,0,0,0.6); color: #2A1B10; text-align: left;
+  border: 1px solid var(--filo); box-shadow: 0 5px 10px rgba(0,0,0,0.6); color: var(--inchiostro); text-align: left;
   display: flex; flex-direction: column; gap: 2px; font-family: var(--sans);
 }
-.cartiglio .k { font-size: 13px; font-weight: 600; color: #6B2A1F; }
+.cartiglio .k { font-size: 13px; font-weight: 600; color: var(--accento); }
 .cartiglio .t { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 30px; }
 .cartiglio .s { font-size: 14px; line-height: 19px; }
 .cartiglio .c { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 22px; }
@@ -144,28 +162,28 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 .sotto { flex: 1 0 auto; padding: 20px 8px 22px; box-shadow: inset 0 16px 18px -6px rgba(0,0,0,0.8), inset 10px 0 12px -8px rgba(0,0,0,0.6), inset -10px 0 12px -8px rgba(0,0,0,0.6); }
 .scheda {
   box-sizing: border-box; max-width: 660px; margin: 0 auto; padding: 18px 18px 16px;
-  border: 1px solid #8F6E3C; box-shadow: 0 6px 12px rgba(0,0,0,0.65); color: #2A1B10;
+  border: 1px solid var(--filo); box-shadow: 0 6px 12px rgba(0,0,0,0.65); color: var(--inchiostro);
   display: flex; flex-direction: column; font-family: var(--sans);
 }
 .scheda h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 36px; line-height: 38px; }
 .scheda .quanti { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--accento); }
 .scheda p { margin: 10px 0 14px; font-family: var(--serif); font-size: 17.5px; line-height: 25px; }
 .scheda .apri {
-  height: 48px; margin-top: 4px; border: 0; border-radius: 3px; background: var(--bottone); color: #F6EBD3; cursor: pointer;
+  height: 48px; margin-top: 4px; border: 0; border-radius: 3px; background: var(--bottone); color: var(--bottone-testo); cursor: pointer;
   font-family: var(--sans); font-size: 16px; font-weight: 600;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 4px rgba(0,0,0,0.35);
 }
 .scheda .quanti + .apri { margin-top: 14px; }
-.scheda .appendice { margin-top: 12px; font-size: 13px; line-height: 18px; color: #5A4632; }
+.scheda .appendice { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--inchiostro2); }
 /* scheda di un libro: un tomo solo, più grande, e sotto i momenti chiave con la pagina */
 .ripiano-saga.solo { --vw: 118px; --vh: 167px; }
 .ripiano-saga.solo .asse.volumi { min-height: 16px; padding: 0; }
 .scheda .sopra { margin-bottom: 3px; font-weight: 600; font-size: 12.5px; line-height: 18px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accento); }
-.momenti { margin-top: 22px; border-top: 1px solid rgba(143,110,60,0.6); }
+.momenti { margin-top: 22px; border-top: 1px solid var(--filo-m); }
 .momenti h2 { margin: 13px 0 4px; font: inherit; font-weight: 600; font-size: 12.5px; line-height: 18px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accento); }
 .momento {
   display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 46px; box-sizing: border-box; margin: 0; padding: 10px 0 9px;
-  border: 0; border-bottom: 1px solid rgba(143,110,60,0.3); background: none; color: inherit; cursor: pointer; text-align: left;
+  border: 0; border-bottom: 1px solid var(--filo-l); background: none; color: inherit; cursor: pointer; text-align: left;
 }
 .momento:last-child { border-bottom: 0; padding-bottom: 2px; }
 .momento .mt { flex: 1; font-family: var(--serif); font-size: 17px; line-height: 24px; }
@@ -176,6 +194,9 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
   .mobile { --tw: 92px; --th: 130px; --sw: 16px; --st: 10px; padding: 0 14px; }
   .montante { width: 14px; }
   .cornice { height: 72px; }
+  .cornice .indietro, .cornice .ingranaggio { top: 14px; }
+  .universi { height: 56px; }
+  .linguetta span { font-size: 17px; line-height: 21px; padding: 4px 12px; }
   .targa.grande { font-size: 25px; line-height: 30px; padding: 6px 28px; }
   .targa.media { font-size: 18px; line-height: 22px; }
   .binario { height: 52px; padding: 0 18px; }
@@ -206,20 +227,20 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 .chiave-corpo { flex: 1; display: flex; align-items: center; justify-content: center; padding: 34px 14px 46px; box-shadow: inset 0 8px 14px rgba(0,0,0,0.55); }
 .chiave-scheda {
   box-sizing: border-box; width: 100%; max-width: 430px; margin: 0; padding: 22px 20px 22px;
-  border: 1px solid #8F6E3C; box-shadow: 0 6px 14px rgba(0,0,0,0.6); color: #2A1B10; font-family: var(--sans);
+  border: 1px solid var(--filo); box-shadow: 0 6px 14px rgba(0,0,0,0.6); color: var(--inchiostro); font-family: var(--sans);
 }
 .chiave-scheda h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 34px; }
 .chiave-scheda p { margin: 8px 0 16px; font-family: var(--serif); font-size: 17.5px; line-height: 25px; }
-.chiave-scheda label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #6B2A1F; }
+.chiave-scheda label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: var(--rosso); }
 .chiave-scheda input[type="password"] {
-  box-sizing: border-box; width: 100%; height: 48px; padding: 0 12px; border: 1px solid #8F6E3C; border-radius: 2px;
-  background: rgba(255,252,240,0.75); color: #2A1B10; font: 16px/1 var(--sans); letter-spacing: 0.08em;
+  box-sizing: border-box; width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--filo); border-radius: 2px;
+  background: var(--campo); color: var(--inchiostro); font: 16px/1 var(--sans); letter-spacing: 0.08em;
 }
-.chiave-scheda input[type="password"]:focus { outline: 2px solid #7A211B; outline-offset: 1px; }
-.chiave-scheda .chiave-errore { margin: 10px 0 0; font-family: var(--sans); font-size: 14px; line-height: 20px; font-weight: 600; color: #7A211B; }
+.chiave-scheda input[type="password"]:focus { outline: 2px solid var(--rosso); outline-offset: 1px; }
+.chiave-scheda .chiave-errore { margin: 10px 0 0; font-family: var(--sans); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--rosso); }
 .chiave-scheda button {
   display: block; width: 100%; margin-top: 16px; padding: 0 16px; height: 48px; border: 0; border-radius: 2px; cursor: pointer;
-  background: #7A211B; color: #F6E9CC; font: 600 16px/1 var(--sans); box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+  background: var(--tasto); color: var(--tasto-testo); font: 600 16px/1 var(--sans); box-shadow: 0 2px 4px rgba(0,0,0,0.45);
 }
 .chiave-scheda button[disabled] { opacity: 0.6; cursor: default; }
 .scorta { padding: 19px 16px 0; text-align: center; font-family: var(--sans); font-size: 12.5px; line-height: 18px; color: rgba(240,223,180,0.62); }
