@@ -180,8 +180,9 @@ html.piatto[data-sfondo="universo"] {
   --fondale-passo: 190px 190px;
   --alone: rgba(150,160,200,0.16);
 }
-/* a: il Nord e gli alberi-diga. Notte, neve che cade, foglie rosse nel vento; testata e barra di corteccia bianca; capitali incise.
-   I disegni (foglia, neve, corteccia, ramo) vengono da disegni.css, scritto da progetto/temi/fai_disegni.py */
+/* a: il Nord e gli alberi-diga. Notte, neve che cade; testata e barra di corteccia bianca; capitali incise; il rosso solo nei
+   titoli e nei fili. Leggero come gli altri due: le foglie rosse le portano già le copertine (scelta di Matteo, 26.12.2026 sera).
+   I disegni (neve, corteccia) vengono da disegni.css, scritto da progetto/temi/fai_disegni.py */
 html.piatto[data-sfondo="universo"][data-u="a"] {
   --fuori: #07090C; --banco: #11171D; --banco2: #ECE7DD;
   --riga: rgba(236,231,221,0.92); --riga-l: rgba(236,231,221,0.2);
@@ -280,7 +281,7 @@ html.piatto .maniglia i {
 html.piatto .cassetto.aperto .maniglia i { transform: translateY(2px) rotate(225deg); box-shadow: none; }
 
 /* ============================================================ 8. la forma dei temi per universo */
-/* ---- a: corteccia bianca su testata e barra; sotto la testata dello scaffale un ramo con le foglie rosse; foglie su targhe e schede */
+/* ---- a: corteccia bianca su testata e barra; ripiani bianchi; un filo rosso sulla linguetta scelta e in testa alle schede */
 html[data-sfondo="universo"][data-u="a"] .cornice,
 html[data-sfondo="universo"][data-u="a"] .barra {
   background-image: var(--dis-corteccia), linear-gradient(180deg, #F6F2EA, #DDD7CB); background-size: 200px 64px, auto;
@@ -291,28 +292,14 @@ html[data-sfondo="universo"][data-u="a"] .targa.grande { font-size: 18px; line-h
 html[data-sfondo="universo"][data-u="a"] .binario .targa,
 html[data-sfondo="universo"][data-u="a"] .linguetta[aria-current="true"] span { color: #F2EEE6; }      /* queste invece stanno sulla notte */
 html[data-sfondo="universo"][data-u="a"] .maniglia i { border-color: #F2EEE6; }
-html[data-sfondo="universo"][data-u="a"] #vista-scaffale .cornice::after {
-  content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 8px); height: 48px; pointer-events: none;
-  background: var(--dis-ramo) 0 0 / auto 48px repeat-x; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
-}
-html[data-sfondo="universo"][data-u="a"] .universi { height: 78px; align-items: flex-end; }
 html[data-sfondo="universo"][data-u="a"] .linguetta span,
 html[data-sfondo="universo"][data-u="a"] .linguetta[aria-current="true"] span { font-size: 12.5px; letter-spacing: 0.07em; }
 html[data-sfondo="universo"][data-u="a"] .linguetta[aria-current="true"] { box-shadow: inset 0 -3px 0 #B3261E; }
 html[data-sfondo="universo"][data-u="a"] .binario .targa { font-size: 15px; line-height: 21px; }
-html[data-sfondo="universo"][data-u="a"] .binario .targa::before {
-  content: ''; display: inline-block; width: 12px; height: 20px; margin-right: 9px; vertical-align: -5px;
-  background: var(--dis-foglia) center / contain no-repeat;
-}
 html[data-sfondo="universo"][data-u="a"] .asse { border-top: 3px solid var(--riga); }
 html[data-sfondo="universo"][data-u="a"] .cartiglio,
-html[data-sfondo="universo"][data-u="a"] #vista-saga .scheda {
-  border-top: 3px solid #A8201F;
-  background-image: var(--dis-foglia), var(--carta-img, none); background-repeat: no-repeat, repeat;
-  background-position: right 11px top 9px, 0 0; background-size: 17px 28px, 256px 256px;
-}
-html[data-sfondo="universo"][data-u="a"] .scheda h1 { padding-right: 24px; font-family: var(--insegna); font-weight: 600; font-size: 27px; line-height: 33px; letter-spacing: 0.03em; }
-html[data-sfondo="universo"][data-u="a"] .cartiglio .k { padding-right: 24px; }
+html[data-sfondo="universo"][data-u="a"] #vista-saga .scheda { border-top: 3px solid #A8201F; }
+html[data-sfondo="universo"][data-u="a"] .scheda h1 { font-family: var(--insegna); font-weight: 600; font-size: 27px; line-height: 33px; letter-spacing: 0.03em; }
 html[data-sfondo="universo"][data-u="a"] .cartiglio .t { font-family: var(--insegna); font-weight: 600; font-size: 20px; line-height: 26px; letter-spacing: 0.03em; }
 
 /* ---- h: arco sulla linguetta scelta, stendardi a coda di rondine, mensole di pietra */
