@@ -39,8 +39,8 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 .zoccolo { flex: none; height: 44px; box-shadow: inset 0 3px 5px rgba(0,0,0,0.6); }
 .zoccolo.alto { height: 56px; }
 
-/* colori per universo: l'oro dei dorsi */
-.u-a { --oro: #E2C078; }
+/* colori per universo: l'oro dei dorsi (in A Song of Ice and Fire il rosso della cornice, sulla pelle bianca) */
+.u-a { --oro: #8E1B1B; }
 .u-h { --oro: #D9B45F; }
 .u-f { --oro: #F4C92F; }
 .u-s { --oro: #D8D2C4; }
@@ -128,6 +128,14 @@ html:not(.piatto) .cassetto.aperto .binario { margin-bottom: 0; box-shadow: inse
   background-size: auto, auto 100%; background-position: 0 0, 2% 50%; background-repeat: no-repeat;
 }
 .dorso.sottile { width: var(--st); }
+/* A Song of Ice and Fire, copertine del 26.12.2026 (pelle bianca, cornice rossa, albero al centro): il dorso prende la sola
+   striscia di pelle fra la cornice e l'albero, con i due fili rossi della cornice in testa e al piede; l'ombra è più leggera */
+.u-a .dorso {
+  background-color: #C9C3B6;
+  background-image: linear-gradient(90deg, rgba(0,0,0,0.36), rgba(255,255,255,0.2) 32%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.32)), var(--cop, none);
+  background-size: auto, 2400% 100%; background-position: 0 0, 8.9% 50%;
+}
+.u-a .dorso::before, .u-a .dorso::after { display: none; }
 .dorso::before, .dorso::after, .dorso .filo { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--oro); }
 .dorso::before { top: 8%; }
 .dorso::after { bottom: 8%; }
