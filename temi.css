@@ -368,8 +368,8 @@ html[data-sfondo="universo"][data-u="f"] .cartiglio .t { font-family: var(--inse
 html[data-sfondo="universo"][data-u="f"] .scheda .apri { border-radius: 6px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; }
 
 /* ============================================================ 9. i segnalibri degli universi
-   Come le copertine, il segnalibro dice di che universo è il libro, in ogni tema: a una striscia di corteccia con la foglia rossa,
-   h un nastro a righe con la frangia, f un nastro giallo e nero. Gli universi senza un disegno tengono il nastro rosso di sempre.
+   Come le copertine, il segnalibro dice di che universo è il libro, in ogni tema: a un nastro tessuto rosso con le cimose bianche,
+   h un nastro a righe con la frangia, f un nastro giallo con due righe blu, a punta. Gli universi senza un disegno tengono il nastro rosso di sempre.
    Per un universo nuovo: il disegno in progetto/temi/fai_disegni.py, la sua sigla nei due elenchi qui sotto e la riga con --segnalibro. */
 html[data-u="a"] { --segnalibro: var(--dis-segnalibro-a); }
 html[data-u="h"] { --segnalibro: var(--dis-segnalibro-h); }
