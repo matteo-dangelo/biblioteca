@@ -43,6 +43,23 @@ body.barra-via .nastro { top: -6px; }
   font-family: var(--serif); font-size: calc(1em * var(--scala)); line-height: var(--interlinea);
   font-kerning: normal; font-variant-ligatures: common-ligatures; text-rendering: optimizeLegibility;
 }
+/* L'apertura: le pagine del PDF che vengono prima del testo, a partire dalla copertina. Sono fogli veri, uno sotto
+   l'altro, larghi quanto la colonna e un po' dei suoi margini; non seguono la grandezza scelta per il testo. */
+.apertura { padding-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.apertura + .capitolo { margin-top: 2.4em; }
+.foglio {
+  position: relative; box-sizing: border-box; flex: none; margin: 0; padding: 0; overflow: hidden;
+  width: min(100% + var(--margine), 470px); max-width: none;
+  background: #F4EFE3; border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.28), 0 6px 16px rgba(0,0,0,0.2);
+}
+.foglio.copertina { border-radius: 2px 5px 5px 2px; box-shadow: 0 2px 3px rgba(0,0,0,0.4), 0 10px 24px rgba(0,0,0,0.34); }
+.foglio img {
+  display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.foglio .pag { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+html[data-modo="scuro"] .foglio:not(.copertina) img { filter: brightness(0.84); }   /* di notte i fogli chiari non abbagliano */
 .capitolo { padding-top: 30px; }
 .capitolo + .capitolo { margin-top: 3.2em; }
 .testata { margin-bottom: 1.26em; }

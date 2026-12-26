@@ -97,8 +97,8 @@
       window.scrollTo(0, quote[chiave(s)] || 0);
     } else {
       window.scrollTo(0, 0);
-      Promise.all([window.Deposito.libro(s.id), window.Deposito.copertina(s.id)]).then(function (r) {
-        if (stato === s) window.Lettura.apri(r[0], r[1], s.punto);
+      Promise.all([window.Deposito.libro(s.id), window.Deposito.copertina(s.id), window.Deposito.apertura(s.id)]).then(function (r) {
+        if (stato === s) window.Lettura.apri(r[0], r[1], s.punto, r[2]);
       }).catch(function () {
         if (stato !== s) return;
         daDire = 'This book could not be opened.';

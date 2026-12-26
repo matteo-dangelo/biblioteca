@@ -4,7 +4,8 @@
    - "inclusi": i dati stanno dentro la pagina (anteprime in un solo file);
    - "chiari":  i dati si scaricano così come sono dalla cartella dati/ (lavoro e prove in locale);
    - "cifrati": il sito pubblico. In dati/ ci sono solo file cifrati (strumenti/pubblica.py): indice.bin, che
-                contiene il catalogo e i nomi degli altri file, un file con le copertine e uno per libro.
+                contiene il catalogo e i nomi degli altri file, un file con le copertine, uno per libro e uno
+                per le pagine d'apertura di ogni libro (quelle che nel PDF vengono prima del testo).
                 Ogni file è «MDA1» + 12 byte di vettore + il contenuto compresso (gzip) e cifrato con
                 AES-256-GCM. La chiave si dà una volta e resta nella memoria del dispositivo; i file
                 restano sul dispositivo, cifrati, e da lì si legge anche senza rete. */
@@ -140,6 +141,26 @@
       }
       return scarica('dati/libri/' + id + '/libro.json');
     },
+    // Le pagine che nel PDF vengono prima del testo, copertina compresa: { larga, alta, pagine: [indirizzi delle immagini] }.
+    // null se il libro non ne ha o se non si riescono a prendere: allora il libro comincia dal primo capitolo.
+    apertura: function (id) {
+      if (inclusi || !/^[a-z0-9-]+$/.test(id || '')) return Promise.resolve(null);
+      var letta;
+      if (cifrati) {
+        if (!indiceLetto) return Promise.resolve(null);
+        letta = indiceLetto.then(function (ix) {
+          if (!ix.aperture || !ix.aperture[id]) return null;
+          return prendi(ix.aperture[id]).then(function (b) { return decifra(b, chiaveViva); }).then(function (b) { return JSON.parse(testo(b)); });
+        });
+      } else {
+        letta = fetch('dati/libri/' + id + '/apertura.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; });
+      }
+      return letta.then(function (a) {
+        if (!a || !a.pagine || !a.pagine.length || !(a.larga > 0) || !(a.alta > 0)) return null;
+        var tipo = /^image\/[a-z]+$/.test(a.tipo || '') ? a.tipo : 'image/webp';
+        return { larga: a.larga, alta: a.alta, pagine: a.pagine.map(function (p) { return 'data:' + tipo + ';base64,' + p; }) };
+      }).catch(function () { return null; });
+    },
     // La chiave scritta dal lettore: la si prova sull'indice e, se lo apre, resta nella memoria del dispositivo.
     apri: function (scritta) {
       var esa = String(scritta || '').replace(/\s+/g, '').toLowerCase();
@@ -156,7 +177,8 @@
       return Promise.all([indiceLetto, scorta()]).then(function (r) {
         var ix = r[0], c = r[1];
         if (!c) return null;
-        var nomi = [ix.copertine].concat(Object.keys(ix.libri).map(function (k) { return ix.libri[k]; }));
+        var nomi = [ix.copertine].concat(Object.keys(ix.libri).map(function (k) { return ix.libri[k]; }))
+          .concat(Object.keys(ix.aperture || {}).map(function (k) { return ix.aperture[k]; }));
         var vivi = {}, fatti = 0, mancanti = [];
         vivi[DATI + 'indice.bin'] = true;
         nomi.forEach(function (n) { vivi[DATI + n + '.bin'] = true; });

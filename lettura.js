@@ -31,6 +31,9 @@
 
   var libro = null, n = 0;             // il libro e il numero dei capitoli
   var primo = 0, ultimo = -1;          // capitoli presenti nella pagina
+  // L'apertura: le pagine che nel PDF vengono prima del testo (copertina, ex libris, frontespizio, indice), come
+  // immagini. Nella pagina fa da capitolo numero -1, prima del primo: il libro comincia da lì, dalla copertina.
+  var fronte = null, minimo = 0;       // le pagine d'apertura del libro aperto; -1 se ci sono, se no 0
   var corpo = 19;
   var pronto = false;                  // falso finché la pagina non è al suo posto: prima non si salva
   var toccato = false;                 // il lettore ha già mosso la pagina
@@ -76,7 +79,26 @@
     return f;
   }
 
+  function apertura() {
+    var s = document.createElement('section');
+    s.className = 'apertura'; s.dataset.c = -1;
+    fronte.pagine.forEach(function (indirizzo, i) {
+      var f = document.createElement('figure');
+      f.className = 'foglio blocco' + (i === 0 ? ' copertina' : ''); f.dataset.c = -1; f.dataset.b = i;
+      f.style.aspectRatio = fronte.larga + ' / ' + fronte.alta;      // il posto c'è prima che l'immagine arrivi
+      var segno = document.createElement('span');                     // come nel testo: qui comincia la pagina i + 1
+      segno.className = 'pag'; segno.dataset.n = i + 1; f.appendChild(segno);
+      var im = document.createElement('img');
+      im.alt = i === 0 ? 'Cover' : 'Page ' + (i + 1); im.decoding = 'async'; im.draggable = false;
+      im.width = fronte.larga; im.height = fronte.alta; im.src = indirizzo;
+      f.appendChild(im);
+      s.appendChild(f);
+    });
+    return s;
+  }
+
   function sezione(c) {
+    if (c < 0) return apertura();
     var cap = libro.capitoli[c];
     var s = document.createElement('section');
     s.className = 'capitolo'; s.dataset.c = c;
@@ -145,7 +167,7 @@
   // Sopra: quando ci si avvicina all'inizio dei capitoli in pagina si aggiunge quello prima.
   // La pagina si allunga verso l'alto e il punto di lettura resta dov'è.
   function riempiCima() {
-    if (pizzico || primo <= 0 || testo.getBoundingClientRect().top < -INDIETRO) return false;
+    if (pizzico || primo <= minimo || testo.getBoundingClientRect().top < -INDIETRO) return false;
     var p = alla(RIGA);
     primo--;
     testo.insertBefore(sezione(primo), testo.firstChild);
@@ -162,18 +184,19 @@
   // Un capitolo si toglie solo se ne resta abbastanza fra lui e lo schermo: altrimenti tornerebbe subito.
   function sfoltisci() {
     if (pizzico || aperto) return;
-    var p = alla(RIGA), tolto = false, caps = testo.getElementsByClassName('capitolo');
+    var p = alla(RIGA), tolto = false;
+    var parti = function () { return testo.querySelectorAll('.apertura, .capitolo'); }, caps = parti();   // l'apertura conta come un capitolo
     if (!p) return;
     while (ultimo - primo + 1 > TENUTI && p.c >= primo + 2 && caps[1].getBoundingClientRect().top < -2 * INDIETRO) {
       testo.removeChild(caps[0]);
-      primo++; tolto = true;
+      primo++; tolto = true; caps = parti();
     }
     while (ultimo - primo + 1 > TENUTI && p.c <= ultimo - 2 &&
            caps[caps.length - 1].getBoundingClientRect().top > window.innerHeight + 2 * AVANTI) {
       var chiusa = testo.querySelector('.fine');
       if (chiusa) testo.removeChild(chiusa);
       testo.removeChild(caps[caps.length - 1]);
-      ultimo--;
+      ultimo--; caps = parti();
     }
     if (!tolto) return;
     var r = p.el.getBoundingClientRect();
@@ -185,6 +208,7 @@
     testo.textContent = '';
     primo = c; ultimo = c - 1;
     aggiungi();
+    if (c < 0) aggiungi();             // dopo l'apertura c'è sempre già il primo capitolo: scorrendo lo si trova pronto
   }
 
   // ------------------------------------------------------------ posizione
@@ -210,15 +234,18 @@
   }
 
   function vai(c, b, f) {
-    c = Math.max(0, Math.min(n - 1, c));
+    c = Math.max(minimo, Math.min(n - 1, c));
     if (c < primo || c > ultimo) mostraDa(c);
     var el = testo.querySelector('.blocco[data-c="' + c + '"][data-b="' + b + '"]') ||
              testo.querySelector('.blocco[data-c="' + c + '"]');
     if (!el) return;
     var r = el.getBoundingClientRect();
-    if (+el.dataset.b === -1 && !(f > 0.02)) {
+    if (c < 0 && !(f > 0.02)) {
+      // una pagina dell'apertura: la copertina in cima a tutto, le altre subito sotto la barra
+      salta(+el.dataset.b === 0 ? 0 : window.scrollY + r.top - barraAlta() - 8);
+    } else if (+el.dataset.b === -1 && !(f > 0.02)) {
       // inizio del capitolo: la sua testata subito sotto la barra
-      salta(c === 0 ? 0 : window.scrollY + el.parentNode.getBoundingClientRect().top - barraAlta());
+      salta(c === 0 && !fronte ? 0 : window.scrollY + el.parentNode.getBoundingClientRect().top - barraAlta());
     } else {
       salta(window.scrollY + r.top + (f || 0) * r.height - RIGA);
     }
@@ -264,7 +291,7 @@
       p = Math.max(p, libro.capitoli[+capi[i].dataset.c].pagina || 0);
       break;
     }
-    return p || libro.capitoli[primo].pagina || pagine.prima;
+    return p || (primo < 0 ? 1 : libro.capitoli[primo].pagina || pagine.prima);
   }
   function aggiornaFolio() {
     if (!pagine || !libro) return;
@@ -284,7 +311,9 @@
   }
   function vaiPagina(p) {
     if (!pagine) return;
-    p = Math.max(pagine.prima, Math.min(pagine.ultima, Math.round(p) || pagine.prima));
+    p = Math.max(fronte ? 1 : pagine.prima, Math.min(pagine.ultima, Math.round(p) || pagine.prima));
+    if (fronte && p <= fronte.pagine.length) { vai(-1, p - 1, 0); return; }      // una pagina dell'apertura
+    p = Math.max(p, pagine.prima);
     while (p > pagine.prima && !pagine.dove[p]) p--;
     var d = pagine.dove[p];
     if (!d) { vai(0, -1, 0); return; }
@@ -304,6 +333,7 @@
     var cap = libro.capitoli[p.c];
     ultimaPos = { c: p.c, b: p.b, f: p.f };
     if (visita) return;                 // si è qui per rivedere una scena: il segnalibro resta dov'era
+    if (p.c < 0) return;                // sulla copertina e sulle pagine prima del testo la lettura non è cominciata
     memoria.scrivi(CHIAVE.segno + libro.id, JSON.stringify({
       v: 1, c: p.c, b: p.b, f: Math.round(p.f * 1000) / 1000,
       capitolo: cap.titolo, numero: cap.numero || '',
@@ -501,7 +531,7 @@
   // L'indice ha due elenchi: i capitoli e i momenti chiave del libro (la scaletta della sua scheda).
   var momenti = [], elenco = 'capitoli';      // l'elenco in vista resta quello scelto, da un libro all'altro
   function segnaQui() {                        // in ogni elenco, la voce del punto in cui si è
-    var p = alla(RIGA), qui = p ? p.c : 0, i;
+    var p = alla(RIGA), qui = (p ? p.c : 0) + (fronte ? 1 : 0), i;     // con l'apertura la prima voce è la copertina
     var voci = $('indice-lista').querySelectorAll('button');
     for (i = 0; i < voci.length; i++) {
       if (i === qui) voci[i].setAttribute('aria-current', 'true'); else voci[i].removeAttribute('aria-current');
@@ -534,7 +564,7 @@
     segnaQui();
     $('vai-pagina').hidden = !pagine;
     if (pagine) {
-      $('pagina-campo').min = pagine.prima; $('pagina-campo').max = pagine.ultima;
+      $('pagina-campo').min = fronte ? 1 : pagine.prima; $('pagina-campo').max = pagine.ultima;
       $('pagina-campo').value = paginaQui();
       $('pagina-di').textContent = 'of ' + pagine.ultima;
     }
@@ -554,6 +584,16 @@
     $('indice-copertina').hidden = !copertina;
     var lista = $('indice-lista');
     lista.textContent = '';
+    if (fronte) {                       // la prima voce porta alla copertina, cioè alla prima pagina del libro
+      var li0 = document.createElement('li'), b0 = document.createElement('button');
+      b0.type = 'button'; b0.className = 'voce-copertina';
+      var n0 = document.createElement('span'); n0.className = 'n';
+      var t0 = document.createElement('span'); t0.className = 't'; t0.textContent = 'Cover';
+      var p0 = document.createElement('span'); p0.className = 'p'; p0.textContent = '1';
+      b0.appendChild(n0); b0.appendChild(t0); b0.appendChild(p0);
+      b0.addEventListener('click', function () { chiudi(); vai(-1, 0, 0); segna(); });
+      li0.appendChild(b0); lista.appendChild(li0);
+    }
     libro.capitoli.forEach(function (cap, i) {
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button';
@@ -729,8 +769,11 @@
 
   // ------------------------------------------------------------ apertura e chiusura
   // punto: { c, b } capitolo e blocco di un momento della scaletta. Con un punto il libro si apre lì e non al segnalibro.
-  function apri(dati, copertina, punto) {
+  // pagineApertura: quello che dà Deposito.apertura, o null. Senza segnalibro il libro si apre sulla copertina.
+  function apri(dati, copertina, punto, pagineApertura) {
     libro = dati; n = libro.capitoli.length;
+    fronte = pagineApertura && pagineApertura.pagine && pagineApertura.pagine.length ? pagineApertura : null;
+    minimo = fronte ? -1 : 0;
     pronto = false; toccato = false; ultimaPos = null; pizzico = null;
     visita = !!(punto && punto.c >= 0 && punto.c < n && punto.b >= -1 && punto.b < libro.capitoli[punto.c].blocchi.length);
     larghezza = window.innerWidth;
@@ -744,7 +787,9 @@
     togliEvidenza();
     $('cerca-campo').value = ''; $('cerca-lista').textContent = ''; $('cerca-esito').textContent = '';
 
-    var p = visita ? { c: punto.c, b: punto.b, f: 0 } : (ritrova(memoria.segno(libro.id)) || { c: 0, b: -1, f: 0 });
+    var p = visita ? { c: punto.c, b: punto.b, f: 0 } : ritrova(memoria.segno(libro.id));
+    // Mai cominciato, o lasciato proprio in testa al primo capitolo senza averlo letto: si parte dalla copertina.
+    if (!p || (!visita && fronte && p.c === 0 && p.b === -1 && !(p.f > 0.02))) p = fronte ? { c: -1, b: 0, f: 0 } : { c: 0, b: -1, f: 0 };
     mostraDa(p.c);
     vai(p.c, p.b, p.f);
     ultimaPos = p;
@@ -762,7 +807,7 @@
     nascondi();
     clearTimeout(attesa);
     libro = null; n = 0; pronto = false; pizzico = null; visita = false;
-    primo = 0; ultimo = -1;
+    primo = 0; ultimo = -1; fronte = null; minimo = 0;
     testo.textContent = '';
     pagine = null; folio.hidden = true; togliEvidenza();
     document.body.classList.remove('barra-via');
