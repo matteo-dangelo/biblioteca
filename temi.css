@@ -57,13 +57,13 @@ html[data-carta="nera"] {
   --filo: #3F3D39; --filo-m: rgba(255,255,255,0.18); --filo-l: rgba(255,255,255,0.09); --ottone: #77736B;
   --velina: rgba(255,255,255,0.07);
 }
-/* la carta dell'universo. a: pergamena calda con i filetti d'oro delle copertine; h: pergamena;
+/* la carta dell'universo. a: bianca come la neve, inchiostro freddo, fili color corteccia; h: pergamena;
    f: carta da manuale con i filetti blu. Di notte le stesse tinte, scure. */
 html[data-carta="universo"][data-modo="chiaro"] { --carta: #F4ECD9; --carta-img: none; }
 html[data-carta="universo"][data-modo="chiaro"][data-u="a"] {
-  --carta: #F0E4CC; --inchiostro: #2A1712; --inchiostro2: #5E4335;
-  --filo: #A9803E; --filo-m: rgba(169,128,62,0.6); --filo-l: rgba(169,128,62,0.3); --ottone: #A9803E;
-  --velina: rgba(122,33,27,0.07);
+  --carta: #F4F1EA; --inchiostro: #1B1F24; --inchiostro2: #4A525C;
+  --filo: #B7B0A3; --filo-m: rgba(120,112,100,0.5); --filo-l: rgba(120,112,100,0.24); --ottone: #7D766A;
+  --velina: rgba(142,27,27,0.06); --campo: rgba(255,255,255,0.75);
 }
 html[data-carta="universo"][data-modo="chiaro"][data-u="h"] { --carta: #EEE3CC; --carta-img: url(texture/paper.jpg); }
 html[data-carta="universo"][data-modo="chiaro"][data-u="f"] {
@@ -73,9 +73,9 @@ html[data-carta="universo"][data-modo="chiaro"][data-u="f"] {
 }
 html[data-carta="universo"][data-modo="scuro"] { --carta: #1D1E21; }
 html[data-carta="universo"][data-modo="scuro"][data-u="a"] {
-  --carta: #1B0D0A; --inchiostro: #EFDFC6; --inchiostro2: #B39A82;
-  --filo: #7A5A30; --filo-m: rgba(226,190,112,0.32); --filo-l: rgba(226,190,112,0.15); --ottone: #B8935A;
-  --velina: rgba(226,190,112,0.07);
+  --carta: #10151A; --inchiostro: #E4E8EC; --inchiostro2: #9DA8B3;
+  --filo: #3B4650; --filo-m: rgba(200,212,224,0.28); --filo-l: rgba(200,212,224,0.14); --ottone: #7F8B97;
+  --velina: rgba(200,212,224,0.07);
 }
 html[data-carta="universo"][data-modo="scuro"][data-u="h"] {
   --carta: #131A16; --inchiostro: #E8DCC2; --inchiostro2: #A89877;
@@ -180,16 +180,15 @@ html.piatto[data-sfondo="universo"] {
   --fondale-passo: 190px 190px;
   --alone: rgba(150,160,200,0.16);
 }
-/* a: rilegato in cuoio rosso cupo con i filetti d'oro, come le sue copertine; capitali incise */
+/* a: il Nord e gli alberi-diga. Notte, neve che cade, foglie rosse nel vento; testata e barra di corteccia bianca; capitali incise.
+   I disegni (foglia, neve, corteccia, ramo) vengono da disegni.css, scritto da progetto/temi/fai_disegni.py */
 html.piatto[data-sfondo="universo"][data-u="a"] {
-  --fuori: #0E0504; --banco: #2B0F0B; --banco2: #3A1510;
-  --riga: rgba(226,190,112,0.7); --riga-l: rgba(226,190,112,0.22);
-  --chiaro: #F1E2C6; --chiaro2: #C2A789; --titolo: #E4C27A; --crema: #F1E2C6;
-  --fondale: radial-gradient(1.2px 1.2px at 13px 19px, rgba(0,0,0,0.3) 50%, transparent 52%),
-             radial-gradient(1px 1px at 41px 47px, rgba(255,190,150,0.06) 50%, transparent 52%),
-             radial-gradient(1.4px 1.4px at 59px 11px, rgba(0,0,0,0.24) 50%, transparent 52%);
-  --fondale-passo: 67px 67px;
-  --alone: rgba(255,160,110,0.15);
+  --fuori: #07090C; --banco: #11171D; --banco2: #ECE7DD;
+  --riga: rgba(236,231,221,0.92); --riga-l: rgba(236,231,221,0.2);
+  --chiaro: #E9EDF1; --chiaro2: #9AA7B4; --titolo: #8E1B1B; --crema: #23282E; --ombra: rgba(0,0,0,0.6);   /* titolo e crema stanno sulla corteccia chiara */
+  --fondale: var(--dis-neve);
+  --fondale-passo: 260px 260px;
+  --alone: rgba(190,215,245,0.2);
   --insegna: 'Cinzel', 'EB Garamond', Georgia, serif;
 }
 /* h: il castello. Muro di pietra, luce di candela, stendardi verdi e oro come le copertine, maiuscole spaziate */
@@ -213,16 +212,16 @@ html.piatto[data-sfondo="universo"][data-u="f"] {
   --insegna: 'Barlow Condensed', 'Hanken Grotesk', system-ui, sans-serif;
 }
 /* con l'accento «per universo» rubriche e bottoni prendono i colori del tema dell'universo */
-html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="a"] { --rosso: #7A211B; --tasto: #7A211B; --accento: #7A211B; --tocco: rgba(122,33,27,0.1); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="a"] { --rosso: #8E1B1B; --tasto: #8E1B1B; --accento: #8E1B1B; --tocco: rgba(142,27,27,0.1); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="h"] { --rosso: #1F5138; --tasto: #1F4A35; --accento: #1F5138; --tocco: rgba(31,81,56,0.11); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="f"] { --rosso: #1E4E8C; --tasto: #1E4E8C; --accento: #1E4E8C; --tocco: rgba(30,78,140,0.1); }
-html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="a"] { --rosso: #E4C27A; --tasto: #8A2F23; --accento: #E4C27A; --tocco: rgba(228,194,122,0.13); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="a"] { --rosso: #E8776C; --tasto: #A32621; --accento: #E8776C; --tocco: rgba(232,119,108,0.14); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="h"] { --rosso: #D9B45F; --tasto: #2C6B4C; --accento: #D9B45F; --tocco: rgba(217,180,95,0.13); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="f"] { --rosso: #F2C52E; --tasto: #F2C52E; --tasto-testo: #10233F; --accento: #F2C52E; --tocco: rgba(242,197,46,0.13); }
-html[data-sfondo="universo"][data-accento="universo"] .u-a { --accento: #7A211B; --bottone: #6E1D17; }
+html[data-sfondo="universo"][data-accento="universo"] .u-a { --accento: #8E1B1B; --bottone: #8E1B1B; --bottone-testo: #FBF6EE; }
 html[data-sfondo="universo"][data-accento="universo"] .u-h { --accento: #1F5138; --bottone: #1F4A35; --bottone-testo: #F3E3B5; }
 html[data-sfondo="universo"][data-accento="universo"] .u-f { --accento: #1E4E8C; --bottone: #F2C52E; --bottone-testo: #10233F; }
-html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-a { --accento: #E4C27A; --bottone: #8A2F23; }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-a { --accento: #E8776C; --bottone: #A32621; }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-h { --accento: #D9B45F; --bottone: #2C6B4C; }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-f { --accento: #F2C52E; --bottone: #F2C52E; }
 
@@ -281,18 +280,39 @@ html.piatto .maniglia i {
 html.piatto .cassetto.aperto .maniglia i { transform: translateY(2px) rotate(225deg); box-shadow: none; }
 
 /* ============================================================ 8. la forma dei temi per universo */
-/* ---- a: doppio filetto d'oro come la cornice delle copertine, capitali incise */
-html[data-sfondo="universo"][data-u="a"] .cornice { box-shadow: none; border-bottom: 4px double var(--riga); }
+/* ---- a: corteccia bianca su testata e barra; sotto la testata dello scaffale un ramo con le foglie rosse; foglie su targhe e schede */
+html[data-sfondo="universo"][data-u="a"] .cornice,
+html[data-sfondo="universo"][data-u="a"] .barra {
+  background-image: var(--dis-corteccia), linear-gradient(180deg, #F6F2EA, #DDD7CB); background-size: 200px 64px, auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+}
 html[data-sfondo="universo"][data-u="a"] .targa { font-weight: 600; letter-spacing: 0.09em; }
 html[data-sfondo="universo"][data-u="a"] .targa.grande { font-size: 18px; line-height: 24px; letter-spacing: 0.11em; }
+html[data-sfondo="universo"][data-u="a"] .binario .targa,
+html[data-sfondo="universo"][data-u="a"] .linguetta[aria-current="true"] span { color: #F2EEE6; }      /* queste invece stanno sulla notte */
+html[data-sfondo="universo"][data-u="a"] .maniglia i { border-color: #F2EEE6; }
+html[data-sfondo="universo"][data-u="a"] #vista-scaffale .cornice::after {
+  content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 8px); height: 48px; pointer-events: none;
+  background: var(--dis-ramo) 0 0 / auto 48px repeat-x; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+}
+html[data-sfondo="universo"][data-u="a"] .universi { height: 78px; align-items: flex-end; }
 html[data-sfondo="universo"][data-u="a"] .linguetta span,
 html[data-sfondo="universo"][data-u="a"] .linguetta[aria-current="true"] span { font-size: 12.5px; letter-spacing: 0.07em; }
+html[data-sfondo="universo"][data-u="a"] .linguetta[aria-current="true"] { box-shadow: inset 0 -3px 0 #B3261E; }
 html[data-sfondo="universo"][data-u="a"] .binario .targa { font-size: 15px; line-height: 21px; }
-html[data-sfondo="universo"][data-u="a"] .asse { border-top: 4px double var(--riga); }
-html[data-sfondo="universo"][data-u="a"] .asse.sottile { border-top-width: 4px; }
+html[data-sfondo="universo"][data-u="a"] .binario .targa::before {
+  content: ''; display: inline-block; width: 12px; height: 20px; margin-right: 9px; vertical-align: -5px;
+  background: var(--dis-foglia) center / contain no-repeat;
+}
+html[data-sfondo="universo"][data-u="a"] .asse { border-top: 3px solid var(--riga); }
 html[data-sfondo="universo"][data-u="a"] .cartiglio,
-html[data-sfondo="universo"][data-u="a"] .scheda { box-shadow: inset 0 0 0 4px var(--carta), inset 0 0 0 5px var(--filo), 0 2px 8px var(--ombra); }
-html[data-sfondo="universo"][data-u="a"] .scheda h1 { font-family: var(--insegna); font-weight: 600; font-size: 27px; line-height: 33px; letter-spacing: 0.03em; }
+html[data-sfondo="universo"][data-u="a"] #vista-saga .scheda {
+  border-top: 3px solid #A8201F;
+  background-image: var(--dis-foglia), var(--carta-img, none); background-repeat: no-repeat, repeat;
+  background-position: right 11px top 9px, 0 0; background-size: 17px 28px, 256px 256px;
+}
+html[data-sfondo="universo"][data-u="a"] .scheda h1 { padding-right: 24px; font-family: var(--insegna); font-weight: 600; font-size: 27px; line-height: 33px; letter-spacing: 0.03em; }
+html[data-sfondo="universo"][data-u="a"] .cartiglio .k { padding-right: 24px; }
 html[data-sfondo="universo"][data-u="a"] .cartiglio .t { font-family: var(--insegna); font-weight: 600; font-size: 20px; line-height: 26px; letter-spacing: 0.03em; }
 
 /* ---- h: arco sulla linguetta scelta, stendardi a coda di rondine, mensole di pietra */
@@ -346,6 +366,20 @@ html[data-sfondo="universo"][data-u="f"][data-modo="scuro"] .scheda { border-col
 html[data-sfondo="universo"][data-u="f"] .scheda h1 { font-family: var(--insegna); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 38px; line-height: 38px; letter-spacing: 0.01em; }
 html[data-sfondo="universo"][data-u="f"] .cartiglio .t { font-family: var(--insegna); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 28px; line-height: 29px; }
 html[data-sfondo="universo"][data-u="f"] .scheda .apri { border-radius: 6px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; }
+
+/* ============================================================ 9. i segnalibri degli universi
+   Come le copertine, il segnalibro dice di che universo è il libro, in ogni tema: a una striscia di corteccia con la foglia rossa,
+   h un nastro a righe con la frangia, f un nastro giallo e nero. Gli universi senza un disegno tengono il nastro rosso di sempre.
+   Per un universo nuovo: il disegno in progetto/temi/fai_disegni.py, la sua sigla nei due elenchi qui sotto e la riga con --segnalibro. */
+html[data-u="a"] { --segnalibro: var(--dis-segnalibro-a); }
+html[data-u="h"] { --segnalibro: var(--dis-segnalibro-h); }
+html[data-u="f"] { --segnalibro: var(--dis-segnalibro-f); }
+html:is([data-u="a"], [data-u="h"], [data-u="f"]) :is(.nastro, .nastrino) path { display: none; }
+html:is([data-u="a"], [data-u="h"], [data-u="f"]) :is(.nastro, .nastrino) { background: var(--segnalibro) center top / 100% 100% no-repeat; }
+html:is([data-u="a"], [data-u="h"], [data-u="f"]) .nastro { width: 20px; height: 75px; margin: -4px 5px -71px auto; }
+html:is([data-u="a"], [data-u="h"], [data-u="f"]) .nastrino { width: 19px; height: 71px; }
+html:is([data-u="a"], [data-u="h"], [data-u="f"]) .riprendi-tomo .nastrino { left: 71px; }
+html:is([data-u="a"], [data-u="h"], [data-u="f"]) .volume .nastrino { width: 17px; height: 64px; left: calc(var(--vw) - 29px); }
 
 @media (min-width: 900px) {
   html.piatto .mobile { padding: 0 26px; }

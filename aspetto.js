@@ -34,24 +34,24 @@
       { id: 'blu', nome: 'Midnight', c: '#0C1322' },
       { id: 'ardesia', nome: 'Slate', c: '#252C34' },
       { id: 'nero', nome: 'Black', c: '#000000' },
-      { id: 'universo', nome: 'By universe', c: TRE + '#2B0F0B 0 33.3%, #0F2A20 0 66.6%, #0E2747 0)' }
+      { id: 'universo', nome: 'By universe', c: TRE + '#11171D 0 33.3%, #0F2A20 0 66.6%, #0E2747 0)' }
     ],
     cartaChiara: [
       { id: 'pergamena', nome: 'Parchment', c: '#EEE3CC url(texture/paper.jpg) center/64px' },
       { id: 'crema', nome: 'Cream', c: '#F4ECD9' },
       { id: 'bianca', nome: 'White', c: '#FBFAF7' },
       { id: 'seppia', nome: 'Sepia', c: '#E6D3AE' },
-      { id: 'universo', nome: 'By universe', c: TRE + '#F0E4CC 0 33.3%, #EEE3CC 0 66.6%, #EEE8D2 0)' }
+      { id: 'universo', nome: 'By universe', c: TRE + '#F4F1EA 0 33.3%, #EEE3CC 0 66.6%, #EEE8D2 0)' }
     ],
     cartaScura: [
       { id: 'notte', nome: 'Night', c: '#1F1914' },
       { id: 'grafite', nome: 'Graphite', c: '#1D1E21' },
       { id: 'blu', nome: 'Ink blue', c: '#101827' },
       { id: 'nera', nome: 'Black', c: '#000000' },
-      { id: 'universo', nome: 'By universe', c: TRE + '#1B0D0A 0 33.3%, #131A16 0 66.6%, #0B1524 0)' }
+      { id: 'universo', nome: 'By universe', c: TRE + '#10151A 0 33.3%, #131A16 0 66.6%, #0B1524 0)' }
     ],
     accento: [
-      { id: 'universo', nome: 'By universe', c: TRE + '#7A211B 0 33.3%, #1F5138 0 66.6%, #1E4E8C 0)' },
+      { id: 'universo', nome: 'By universe', c: TRE + '#8E1B1B 0 33.3%, #1F5138 0 66.6%, #1E4E8C 0)' },
       { id: 'rosso', nome: 'Oxblood', c: '#7A211B' },
       { id: 'ottone', nome: 'Brass', c: '#8A6A2A' },
       { id: 'verde', nome: 'Forest', c: '#1F5138' },
@@ -85,7 +85,7 @@
     { id: 'nero', nome: 'Pitch black', v: { sfondo: 'nero', modo: 'scuro', cartaChiara: 'bianca', cartaScura: 'nera', accento: 'ardesia' },
       campione: [['#000000', '#0B0B0B', '#CFCAC0', '#B4C0CC']] },
     { id: 'universi', nome: 'One per universe', v: { sfondo: 'universo', modo: 'chiaro', cartaChiara: 'universo', cartaScura: 'universo', accento: 'universo' },
-      campione: [['#2B0F0B', '#F0E4CC', '#2A1712', '#7A211B'], ['#0F2A20', '#EEE3CC', '#2B2118', '#1F5138'], ['#0E2747', '#EEE8D2', '#121C2B', '#1E4E8C']] }
+      campione: [['#11171D', '#F4F1EA', '#1B1F24', '#8E1B1B'], ['#0F2A20', '#EEE3CC', '#2B2118', '#1F5138'], ['#0E2747', '#EEE8D2', '#121C2B', '#1E4E8C']] }
   ];
   var PARTENZA = { sfondo: 'legno', modo: 'chiaro', cartaChiara: 'pergamena', cartaScura: 'notte', accento: 'universo',
                    carattere: 'garamond', interlinea: 'normale', allinea: 'sinistra', universo: '', sigla: '' };
