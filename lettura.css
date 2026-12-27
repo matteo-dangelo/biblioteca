@@ -63,6 +63,7 @@ html[data-modo="scuro"] .foglio:not(.copertina) img { filter: brightness(0.84); 
 .capitolo { padding-top: 30px; }
 .capitolo + .capitolo { margin-top: 3.2em; }
 .testata { margin-bottom: 1.26em; }
+.testata .parte { margin: 0 0 2em; text-align: center; font-weight: 500; font-size: 1.2em; line-height: 1.25; font-variant-caps: small-caps; letter-spacing: 0.04em; text-wrap: balance; }
 .numero { text-align: center; font-weight: 600; font-size: 1.05em; line-height: 1.2; color: var(--rosso); }
 .testata h2 { margin: 4px 0 10px; text-align: center; font-weight: 500; font-size: 1.53em; line-height: 1.17; text-wrap: balance; overflow-wrap: break-word; }
 .fregio { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -177,6 +178,7 @@ html[data-modo="scuro"] .foglio:not(.copertina) img { filter: brightness(0.84); 
   text-align: left; cursor: pointer; font-family: var(--serif); font-size: 19px; line-height: 1.3; color: var(--inchiostro);
 }
 #indice-lista li:last-child button { border-bottom: 0; }
+#indice-lista .parte { padding: 18px 12px 8px; font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--inchiostro2); }
 #indice-lista .t { flex: 1; min-width: 0; }
 #indice-lista .p { flex: none; padding-left: 8px; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--inchiostro2); }
 /* le linguette (capitoli, momenti chiave) e «vai alla pagina» restano in vista mentre l'elenco scorre */
@@ -234,6 +236,7 @@ html[data-modo="scuro"] .foglio:not(.copertina) img { filter: brightness(0.84); 
 #cerca-lista .brano { display: block; margin-top: 3px; font-family: var(--serif); font-size: 17.5px; line-height: 1.35; }
 #cerca-lista mark { background: var(--segno); color: inherit; padding: 0 1px; }
 #indice-lista .n { flex: none; width: 2.5em; text-align: right; font-weight: 600; font-size: 15px; color: var(--rosso); }
+#indice-lista.numeri-lunghi .n { width: 3.9em; }
 #indice-lista button[aria-current="true"] { background: var(--tocco); box-shadow: inset 4px 0 0 var(--nastro); font-weight: 600; }
 #indice-lista button:active { background: var(--tocco); }
 

@@ -104,6 +104,10 @@
     s.className = 'capitolo'; s.dataset.c = c;
     var t = document.createElement('header');
     t.className = 'testata blocco'; t.dataset.c = c; t.dataset.b = -1;
+    if (cap.parte) {                    // il capitolo che apre una parte del libro ne porta il titolo
+      var parte = document.createElement('div');
+      parte.className = 'parte'; parte.textContent = cap.parte; t.appendChild(parte);
+    }
     if (cap.numero) {
       var num = document.createElement('div');
       num.className = 'numero'; num.textContent = cap.numero; t.appendChild(num);
@@ -584,6 +588,8 @@
     $('indice-copertina').hidden = !copertina;
     var lista = $('indice-lista');
     lista.textContent = '';
+    // con numeri lunghi (XXVIII, XXXVIII) la loro colonna si allarga, perché non tocchino il titolo
+    lista.classList.toggle('numeri-lunghi', libro.capitoli.some(function (c) { return (c.numero || '').length > 5; }));
     if (fronte) {                       // la prima voce porta alla copertina, cioè alla prima pagina del libro
       var li0 = document.createElement('li'), b0 = document.createElement('button');
       b0.type = 'button'; b0.className = 'voce-copertina';
@@ -602,6 +608,7 @@
       b.appendChild(num); b.appendChild(tit);
       if (cap.pagina) { var pg = document.createElement('span'); pg.className = 'p'; pg.textContent = cap.pagina; b.appendChild(pg); }
       b.addEventListener('click', function () { chiudi(); vai(i, -1, 0); segna(); });
+      if (cap.parte) { var pt = document.createElement('div'); pt.className = 'parte'; pt.textContent = cap.parte; li.appendChild(pt); }
       li.appendChild(b); lista.appendChild(li);
     });
 
