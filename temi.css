@@ -382,6 +382,9 @@ html:is([data-u="a"], [data-u="h"], [data-u="f"]) .nastro { width: 20px; height:
 html:is([data-u="a"], [data-u="h"], [data-u="f"]) .nastrino { width: 19px; height: 71px; }
 html:is([data-u="a"], [data-u="h"], [data-u="f"]) .riprendi-tomo .nastrino { left: 71px; }
 html:is([data-u="a"], [data-u="h"], [data-u="f"]) .volume .nastrino { width: 17px; height: 64px; left: calc(var(--vw) - 29px); }
+/* copertine di h del 30.12.2026: titolo largo al centro; il segnalibro sta sul bordo per non coprirlo */
+html[data-u="h"] .riprendi-tomo .nastrino { left: 82px; }
+html[data-u="h"] .volume .nastrino { left: calc(var(--vw) - 18px); }
 
 @media (min-width: 900px) {
   html.piatto .mobile { padding: 0 26px; }

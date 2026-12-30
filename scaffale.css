@@ -41,7 +41,7 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
 
 /* colori per universo: l'oro dei dorsi (in A Song of Ice and Fire il rosso della cornice, sulla pelle bianca) */
 .u-a { --oro: #8E1B1B; }
-.u-h { --oro: #D9B45F; }
+.u-h { --oro: #C9D8D4; }
 .u-f { --oro: #F4C92F; }
 .u-s { --oro: #D8D2C4; }
 /* l'accento della scheda segue l'universo solo se le impostazioni dicono così (temi.css) */
@@ -60,7 +60,7 @@ body.v-scaffale, body.v-saga { color: #F1E6D0; }
   font-family: var(--insegna); font-weight: 600; font-size: 15px; line-height: 19px; letter-spacing: 0.02em; color: rgba(235,211,156,0.86);
 }
 .linguetta[aria-current="true"] { cursor: default; }
-.linguetta .targa.piccola { padding: 3px 9px; letter-spacing: 0.02em; }
+.linguetta .targa.piccola { padding: 3px 9px; letter-spacing: 0.02em; color: #2A1B10; }
 
 /* ------------------------------------------------------------ pezzi dello scaffale */
 .binario {
