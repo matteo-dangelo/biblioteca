@@ -136,6 +136,8 @@ html:not(.piatto) .cassetto.aperto .binario { margin-bottom: 0; box-shadow: inse
   background-size: auto, 2400% 100%; background-position: 0 0, 8.9% 50%;
 }
 .u-a .dorso::before, .u-a .dorso::after { display: none; }
+/* u-f: il dorso è il bordo destro della copertina, smalto e basta; a sinistra ci sono cromo, filetti e viti */
+.u-f .dorso { background-size: auto, 1420% 100%; background-position: 0 0, 100% 50%; }
 .dorso::before, .dorso::after, .dorso .filo { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--oro); }
 .dorso::before { top: 8%; }
 .dorso::after { bottom: 8%; }
