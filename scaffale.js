@@ -94,8 +94,10 @@
     if (b.testo) window.App.vai({ vista: 'lettura', id: b.id, punto: punto || null });
     else window.App.avvisa('This book is not in the library yet.');
   }
-  // La scheda di un libro: una pagina sua se l'opera ha più libri, altrimenti la pagina dell'opera.
-  function schedaDi(b, s) { return s.libri.length > 1 ? { vista: 'libro', id: b.id } : { vista: 'saga', id: s.id }; }
+  // Una saga: più libri, oppure una saga in corso (scaffale.json, «saghe_in_corso») che per ora ne ha uno solo.
+  function eSaga(s) { return s.libri.length > 1 || !!s.aperta; }
+  // La scheda di un libro: una pagina sua se l'opera è una saga, altrimenti la pagina dell'opera.
+  function schedaDi(b, s) { return eSaga(s) ? { vista: 'libro', id: b.id } : { vista: 'saga', id: s.id }; }
   function parteDi(b) { return b.riga1 && b.riga2 ? b.riga1 + ': ' + b.riga2 : nome(b); }
   function riprendeDa(b, g) {           // la scritta del bottone che apre un libro
     return g ? 'Continue ' + nome(b) + (g.numero ? ', chapter ' + g.numero : '') : 'Start ' + nome(b);
@@ -253,8 +255,8 @@
     if (ul) corpo.appendChild(riprendi(ul));
 
     // le saghe da una parte, i libri singoli dall'altra
-    var saghe = u.saghe.filter(function (s) { return s.libri.length > 1; });
-    var singoli = u.saghe.filter(function (s) { return s.libri.length === 1; });
+    var saghe = u.saghe.filter(eSaga);
+    var singoli = u.saghe.filter(function (s) { return !eSaga(s); });
     var libriDi = function (opere) { return opere.reduce(function (t, s) { return t + s.libri.length; }, 0); };
     var raccolte = saghe.some(function (s) { return s.raccolta; });
     [{ id: 'saghe', nome: raccolte ? 'Sagas and collections' : 'Sagas', opere: saghe,
@@ -296,6 +298,7 @@
   function quanti(s) {
     var n = s.libri.length;
     if (s.raccolta) return maiuscola(parola(n)) + (n === 1 ? ' story' : ' stories');
+    if (s.aperta) return 'A saga in progress \u00b7 ' + parola(n) + (n === 1 ? ' book' : ' books') + ' so far';
     if (s.numerata) return 'A saga in ' + parola(n) + ' books';
     if (n === 1) {                     // opera singola: il suo sottotitolo, se dice qualcosa in più dell'etichetta
       var b = s.libri[0];
@@ -313,7 +316,7 @@
     corrente = u.id;                   // tornando allo scaffale si ritrova questo universo
     $('saga-universo').textContent = u.nome;
     $('saga-indietro').setAttribute('aria-label', 'Back to the library');
-    var ul = ultimaLettura(s), segnato = null, piu = s.libri.length > 1;
+    var ul = ultimaLettura(s), segnato = null, piu = eSaga(s);
 
     var rip = el('div', 'ripiano-saga scorrevole'), dentro = el('div', 'dentro');
     var fondo = el('div', 'fondo tx-back'), asse = el('div', 'asse volumi tx-plank');
