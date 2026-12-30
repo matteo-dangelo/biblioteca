@@ -65,7 +65,11 @@ html[data-carta="universo"][data-modo="chiaro"][data-u="a"] {
   --filo: #B7B0A3; --filo-m: rgba(120,112,100,0.5); --filo-l: rgba(120,112,100,0.24); --ottone: #7D766A;
   --velina: rgba(142,27,27,0.06); --campo: rgba(255,255,255,0.75);
 }
-html[data-carta="universo"][data-modo="chiaro"][data-u="h"] { --carta: #EEE3CC; --carta-img: url(texture/paper.jpg); }
+html[data-carta="universo"][data-modo="chiaro"][data-u="h"] {
+  --carta: #E9E9E5; --carta-img: none; --inchiostro: #1A1E1D; --inchiostro2: #4D5553;
+  --filo: #A9AFAC; --filo-m: rgba(100,112,108,0.5); --filo-l: rgba(100,112,108,0.24); --ottone: #7A8480;
+  --velina: rgba(31,81,56,0.06); --campo: rgba(255,255,255,0.75);
+}
 html[data-carta="universo"][data-modo="chiaro"][data-u="f"] {
   --carta: #EEE8D2; --inchiostro: #121C2B; --inchiostro2: #46566D;
   --filo: #1E4E8C; --filo-m: rgba(30,78,140,0.5); --filo-l: rgba(30,78,140,0.22); --ottone: #1E4E8C;
@@ -78,8 +82,8 @@ html[data-carta="universo"][data-modo="scuro"][data-u="a"] {
   --velina: rgba(200,212,224,0.07);
 }
 html[data-carta="universo"][data-modo="scuro"][data-u="h"] {
-  --carta: #131A16; --inchiostro: #E8DCC2; --inchiostro2: #A89877;
-  --filo: #5C5132; --filo-m: rgba(217,180,95,0.3); --filo-l: rgba(217,180,95,0.14); --ottone: #A88752;
+  --carta: #101A17; --inchiostro: #DDE4E1; --inchiostro2: #93A09B;
+  --filo: #33453F; --filo-m: rgba(201,210,211,0.28); --filo-l: rgba(201,210,211,0.14); --ottone: #7F8E89;
 }
 html[data-carta="universo"][data-modo="scuro"][data-u="f"] {
   --carta: #0B1524; --inchiostro: #D9E2EF; --inchiostro2: #8FA1BA;
@@ -192,14 +196,15 @@ html.piatto[data-sfondo="universo"][data-u="a"] {
   --alone: rgba(190,215,245,0.2);
   --insegna: 'Cinzel', 'EB Garamond', Georgia, serif;
 }
-/* h: il castello. Muro di pietra, luce di candela, stendardi verdi e oro come le copertine, maiuscole spaziate */
+/* h: il castello, di notte. Muro di pietra, stendardi verde cupo e argento, schede scure, maiuscole spaziate; niente giallo:
+   l'oro lo portano già le copertine (scelta di Matteo, 30.12.2026: «verde e argento») */
 html.piatto[data-sfondo="universo"][data-u="h"] {
-  --fuori: #090B0A; --banco: #191D1A; --banco2: #0F2A20;
-  --riga: rgba(217,180,95,0.6); --riga-l: rgba(217,180,95,0.2);
-  --chiaro: #EADFC4; --chiaro2: #A9A28B; --titolo: #DDBB6A; --crema: #EADFC4;
+  --fuori: #050807; --banco: #0E1412; --banco2: #0A1F18;
+  --riga: rgba(201,210,211,0.45); --riga-l: rgba(201,210,211,0.16);
+  --chiaro: #E4E9E8; --chiaro2: #94A09E; --titolo: #C9D2D3; --crema: #E4E9E8;
   --fondale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='72'%3E%3Cpath d='M0 1h112M0 37h112M1 0v36M57 36v36' stroke='%23000' stroke-opacity='.42' stroke-width='2' fill='none'/%3E%3Cpath d='M0 2.5h112M0 38.5h112M2.5 2v34M58.5 38v34' stroke='%23fff' stroke-opacity='.045' fill='none'/%3E%3C/svg%3E");
   --fondale-passo: 112px 72px;
-  --alone: rgba(255,190,100,0.26);
+  --alone: rgba(150,190,200,0.1);
   --insegna: 'EB Garamond', Georgia, 'Times New Roman', serif;
 }
 /* f: il rifugio. Lamiera blu con le borchie, filetti e targhe gialle come le copertine, strisce di sicurezza, stampatello stretto */
@@ -217,13 +222,13 @@ html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u
 html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="h"] { --rosso: #1F5138; --tasto: #1F4A35; --accento: #1F5138; --tocco: rgba(31,81,56,0.11); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="chiaro"][data-u="f"] { --rosso: #1E4E8C; --tasto: #1E4E8C; --accento: #1E4E8C; --tocco: rgba(30,78,140,0.1); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="a"] { --rosso: #E8776C; --tasto: #A32621; --accento: #E8776C; --tocco: rgba(232,119,108,0.14); }
-html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="h"] { --rosso: #D9B45F; --tasto: #2C6B4C; --accento: #D9B45F; --tocco: rgba(217,180,95,0.13); }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="h"] { --rosso: #7FC3A4; --tasto: #1F6B4E; --accento: #7FC3A4; --tocco: rgba(127,195,164,0.13); }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"][data-u="f"] { --rosso: #F2C52E; --tasto: #F2C52E; --tasto-testo: #10233F; --accento: #F2C52E; --tocco: rgba(242,197,46,0.13); }
 html[data-sfondo="universo"][data-accento="universo"] .u-a { --accento: #8E1B1B; --bottone: #8E1B1B; --bottone-testo: #FBF6EE; }
-html[data-sfondo="universo"][data-accento="universo"] .u-h { --accento: #1F5138; --bottone: #1F4A35; --bottone-testo: #F3E3B5; }
+html[data-sfondo="universo"][data-accento="universo"] .u-h { --accento: #1F5138; --bottone: #1F4A35; --bottone-testo: #EAF1EE; }
 html[data-sfondo="universo"][data-accento="universo"] .u-f { --accento: #1E4E8C; --bottone: #F2C52E; --bottone-testo: #10233F; }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-a { --accento: #E8776C; --bottone: #A32621; }
-html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-h { --accento: #D9B45F; --bottone: #2C6B4C; }
+html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-h { --accento: #7FC3A4; --bottone: #1F6B4E; }
 html[data-sfondo="universo"][data-accento="universo"][data-modo="scuro"] .u-f { --accento: #F2C52E; --bottone: #F2C52E; }
 
 /* ============================================================ 7. come cambia la biblioteca senza il legno */
@@ -316,18 +321,28 @@ html[data-sfondo="universo"][data-u="h"] .linguetta[aria-current="true"] { box-s
 html[data-sfondo="universo"][data-u="h"] .linguetta[aria-current="true"] span {
   padding: 15px 15px 6px; font-size: 12.5px; line-height: 18px; letter-spacing: 0.12em;
   border: 1px solid var(--riga); border-bottom: 0; border-radius: 50% 50% 0 0 / 30px 30px 0 0;
-  background: radial-gradient(ellipse 80% 90% at 50% 100%, rgba(255,196,110,0.3), rgba(255,196,110,0.03) 75%), #0F2A20;
+  background: radial-gradient(ellipse 80% 90% at 50% 100%, rgba(150,200,190,0.18), rgba(150,200,190,0.02) 75%), #0A1F18;
 }
 html[data-sfondo="universo"][data-u="h"] .binario { height: 50px; }
+html[data-sfondo="universo"][data-accento="universo"][data-u="h"] { --nastro: #2F7D5B; }   /* il segno della voce scelta nell'indice */
 html[data-sfondo="universo"][data-u="h"] .binario .targa {
-  padding: 5px 24px 5px 13px; font-size: 13.5px; line-height: 20px; color: #E7CB85; background: #123E31;
-  box-shadow: inset 0 2px 0 #123E31, inset 0 3px 0 rgba(231,203,133,0.75), inset 0 -2px 0 #123E31, inset 0 -3px 0 rgba(231,203,133,0.75);
+  padding: 5px 24px 5px 13px; font-size: 13.5px; line-height: 20px; color: #C9D2D3; background: #0F3327;
+  box-shadow: inset 0 2px 0 #0F3327, inset 0 3px 0 rgba(201,210,211,0.6), inset 0 -2px 0 #0F3327, inset 0 -3px 0 rgba(201,210,211,0.6);
   clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
 }
 html[data-sfondo="universo"][data-u="h"] .asse { border-top: 1px solid var(--riga); box-shadow: inset 0 5px 0 rgba(255,255,255,0.05), inset 0 6px 0 rgba(0,0,0,0.35); padding-top: 12px; }
 html[data-sfondo="universo"][data-u="h"] .asse.sottile { padding-top: 0; height: 6px; }
 html[data-sfondo="universo"][data-u="h"] .cartiglio,
-html[data-sfondo="universo"][data-u="h"] .scheda { box-shadow: 0 2px 10px var(--ombra), 0 0 26px rgba(255,190,100,0.08); }
+html[data-sfondo="universo"][data-u="h"] .scheda { box-shadow: 0 2px 10px var(--ombra); }
+/* le schede dello scaffale sono scure anche col tema chiaro (la pagina di lettura no); solo se carta e accento sono quelli
+   dell'universo: con una carta o un accento scelti a mano valgono quelli, se no i colori non si leggerebbero */
+html[data-sfondo="universo"][data-carta="universo"][data-accento="universo"][data-modo="chiaro"][data-u="h"] :is(.cartiglio, .scheda) {
+  --carta: #101A17; --carta-img: none; --inchiostro: #DDE4E1; --inchiostro2: #93A09B;
+  --filo: #33453F; --filo-m: rgba(201,210,211,0.28); --filo-l: rgba(201,210,211,0.14); --ottone: #7F8E89;
+  --velina: rgba(201,210,211,0.07); --campo: rgba(255,255,255,0.06);
+  --rosso: #7FC3A4; --accento: #7FC3A4; --tasto: #1F6B4E; --bottone: #1F6B4E; --bottone-testo: #EAF1EE; --tocco: rgba(127,195,164,0.13);
+  background-color: #101A17; background-image: none;
+}
 
 /* ---- f: fascia blu con le strisce di sicurezza, targhe gialle, schede ad angoli tondi */
 html[data-sfondo="universo"][data-u="f"] .cornice { box-shadow: 0 3px 8px rgba(0,0,0,0.45); }
