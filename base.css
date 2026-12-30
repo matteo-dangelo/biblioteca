@@ -111,15 +111,15 @@
   --insegna: var(--serif);  /* targhe e titoli della biblioteca: i temi per universo ne mettono uno loro */
 }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #0E0805; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #000; }
 /* mentre si legge: niente zoom della pagina né scorrimento laterale, lo zoom è quello dell'app */
 html.in-lettura { touch-action: pan-y; }
 body {
-  margin: 0; overflow-x: clip; background-color: #0E0805;
+  margin: 0; overflow-x: clip; background-color: #000;
   color: var(--inchiostro); font-family: var(--sans);
   -webkit-tap-highlight-color: transparent;
 }
-body.v-lettura { background-color: #1A0F09; background-image: url(texture/back.jpg); background-size: 300px auto; }
+body.v-lettura { background-color: #000; background-image: url(texture/back.jpg); background-size: 300px auto; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid #CBAA69; outline-offset: 2px; }
