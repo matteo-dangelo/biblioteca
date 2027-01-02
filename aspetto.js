@@ -275,6 +275,7 @@
   // I caratteri sono tanti: si vede quello in uso, scritto con sé stesso; toccandolo si apre l'elenco, diviso in gruppi, ognuno col
   // suo carattere. L'elenco resta aperto dopo la scelta, così si provano uno dopo l'altro guardando la pagina.
   // Le voci si disegnano la prima volta che si apre: prima nessun carattere viene scaricato.
+  var elencoAperto = null;             // uno alla volta: aprirne uno chiude l'altro
   function elenco(chiave, dove, titolo) {
     var fatto = false, aperto = false, piena = false, voci = [];
     var b = document.createElement('button'), lista = document.createElement('div');
@@ -312,10 +313,13 @@
       });
       return true;
     }
+    function metti(si) { aperto = si; lista.hidden = !si; b.setAttribute('aria-expanded', String(si)); }
+    function chiudi() { metti(false); }
     b.addEventListener('click', function () {
-      aperto = !aperto;
+      if (!aperto && elencoAperto && elencoAperto !== chiudi) elencoAperto();
+      metti(!aperto);
+      elencoAperto = aperto ? chiudi : null;
       if (aperto && !piena) riempi();
-      lista.hidden = !aperto; b.setAttribute('aria-expanded', String(aperto));
       disegna();
       if (aperto) {
         var c = lista.querySelector('[aria-pressed="true"]');

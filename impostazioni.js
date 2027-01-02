@@ -2,7 +2,10 @@
 
    Quattro schede: con quale universo si apre la biblioteca; se l'aspetto è uno per tutti o uno per universo
    (e allora di quale si sta scegliendo); il tema (quelli pronti e, sotto, i pezzi di cui è fatto: chiaro o
-   scuro, sfondo, carta, accento); il testo (caratteri, grandezza, righe).
+   scuro, sfondo, carta, accento); il testo (caratteri, righe, allineamento), con un saggio di pagina che resta
+   in vista mentre si sceglie. La grandezza non sta qui: si cambia leggendo (due dita, o «Aa»).
+   Ogni scheda si apre e si chiude dal suo titolo; chiusa, dice la scelta in vigore. Alla prima volta sono tutte
+   chiuse, poi restano come sono state lasciate (biblioteca.schede).
    Le scelte e i loro valori stanno in aspetto.js; qui si disegnano soltanto. La pagina stessa è fatta
    di carta e di sfondo: ogni scelta si vede subito. */
 (function () {
@@ -23,10 +26,35 @@
     b.type = 'button';
     return b;
   }
-  function scheda(titolo, nota) {
-    var s = el('section', 'scheda tx-paper');
-    s.appendChild(el('h2', '', titolo));
-    if (nota) s.appendChild(el('p', 'nota', nota));
+  var SCHEDE = 'biblioteca.schede';
+  function schede() {
+    var c = null;
+    try { c = JSON.parse(window.Memoria.leggi(SCHEDE)); } catch (e) { c = null; }
+    return c && typeof c === 'object' ? c : {};
+  }
+  // valore(): la scelta in vigore, scritta accanto al titolo quando la scheda è chiusa. Restituisce la scheda; dentro: s.dentro
+  function scheda(id, titolo, nota, valore) {
+    var s = el('section', 'scheda tx-paper'), h = el('h2'), testa = bottone('scheda-testa'), dentro = el('div', 'scheda-dentro');
+    var v = el('span', 'valore'), aperta = schede()[id] === true;
+    s.id = 'scheda-' + id; dentro.id = 'scheda-dentro-' + id;
+    testa.setAttribute('aria-controls', dentro.id);
+    testa.appendChild(el('span', 'nome', titolo)); testa.appendChild(v);
+    var punta = el('i'); punta.setAttribute('aria-hidden', 'true'); testa.appendChild(punta);
+    h.appendChild(testa); s.appendChild(h);
+    if (nota) dentro.appendChild(el('p', 'nota', nota));
+    s.appendChild(dentro);
+    function metti() {
+      testa.setAttribute('aria-expanded', String(aperta));
+      dentro.hidden = !aperta; v.textContent = valore(); v.hidden = aperta;
+    }
+    testa.addEventListener('click', function () {
+      aperta = !aperta; metti();
+      var c = schede(); c[id] = aperta;
+      window.Memoria.scrivi(SCHEDE, JSON.stringify(c));
+    });
+    metti();
+    aggiorna.push(metti);
+    s.dentro = dentro;
     return s;
   }
   function pezzo(dentro, titolo, chiave, classe) {
@@ -100,16 +128,15 @@
     disegna();
     aggiorna.push(disegna);
   }
-  // il titolo di una scheda dice per chi valgono le sue scelte, quando ogni universo ha le sue
-  function perChi(s, titolo) {
-    var h = s.querySelector('h2');
-    function disegna() {
-      h.textContent = titolo;
-      if (A.separa()) h.appendChild(el('span', 'per-chi', nomeQui()));
-    }
+  // in testa a una scheda: per chi valgono le sue scelte, quando ogni universo ha le sue
+  function perChi(dentro) {
+    var p = el('p', 'per-chi');
+    dentro.insertBefore(p, dentro.firstChild);
+    function disegna() { p.hidden = !A.separa(); p.textContent = 'For ' + nomeQui(); }
     disegna();
     aggiorna.push(disegna);
   }
+  function conChi(t) { return A.separa() ? nomeQui() + ': ' + t : t; }
   function menu(dentro, titolo, chiave) {
     var g = el('div', 'menu-caratteri');
     g.id = 'imp-' + chiave;
@@ -150,27 +177,8 @@
     aggiorna.push(disegna);
   }
 
-  // ------------------------------------------------------------ la grandezza del testo
-  function grandezza(dentro) {
-    dentro.appendChild(el('h3', '', 'Size'));
-    var riga = el('div', 'riga-corpo');
-    var meno = bottone('passo', 'A'), piu = bottone('passo grande', 'A'), cursore = el('input');
-    meno.setAttribute('aria-label', 'Smaller text'); piu.setAttribute('aria-label', 'Larger text');
-    cursore.type = 'range'; cursore.min = A.CORPO_MIN; cursore.max = A.CORPO_MAX; cursore.step = 1;
-    cursore.className = 'cursore'; cursore.id = 'imp-cursore';
-    cursore.setAttribute('aria-label', 'Text size');
-    cursore.value = Math.round(A.corpo());
-    function metti(px) { cursore.value = Math.round(A.mettiCorpo(px, true)); }
-    cursore.addEventListener('input', function () { A.mettiCorpo(+cursore.value, false); });
-    cursore.addEventListener('change', function () { metti(+cursore.value); });
-    aggiorna.push(function () { cursore.value = Math.round(A.corpo()); });
-    meno.addEventListener('click', function () { metti(+cursore.value - 1); });
-    piu.addEventListener('click', function () { metti(+cursore.value + 1); });
-    riga.appendChild(meno); riga.appendChild(cursore); riga.appendChild(piu);
-    dentro.appendChild(riga);
-  }
-
-  // Un saggio di pagina: righe scritte per questo, non prese da un libro.
+  // ------------------------------------------------------------ il saggio
+  // Un saggio di pagina: righe scritte per questo, non prese da un libro. Sta sopra i comandi del testo e resta fermo mentre si scorre.
   function saggio(dentro) {
     var s = el('div', 'saggio');
     s.setAttribute('aria-label', 'Sample of the text');
@@ -183,6 +191,7 @@
     p2.textContent = '\u201cWe should have left at noon,\u201d she said at last. Nobody answered her, and the cart rolled on towards the river.';
     s.appendChild(p1); s.appendChild(p2);
     dentro.appendChild(s);
+    return s;
   }
 
   function disegna() {
@@ -191,31 +200,44 @@
     aggiorna = [];
     var imp = el('div', 'imp');
 
-    var casa = scheda('Opening shelf', 'The library opens on this universe. The others stay one tap away, at the top of the shelf.');
-    universi(casa);
+    var nomeDi = function (voci, id) { var n = ''; voci.forEach(function (v) { if (v.id === id) n = v.nome; }); return n; };
+    var casa = scheda('apertura', 'Opening shelf', 'The library opens on this universe. The others stay one tap away, at the top of the shelf.', function () {
+      var tutti = window.Scaffale.universi();
+      return nomeDi(tutti, A.universo()) || (tutti.length ? tutti[0].nome : '');
+    });
+    universi(casa.dentro);
     imp.appendChild(casa);
 
-    var chi = scheda('One look or three', 'Theme, page, fonts, size and lines can be the same everywhere, or belong to one universe only.');
-    ambito(chi);
+    var chi = scheda('ambito', 'One look or three', 'Theme, page, fonts, size and lines can be the same everywhere, or belong to one universe only.', function () {
+      return A.separa() ? 'One for each universe' : 'The same everywhere';
+    });
+    ambito(chi.dentro);
     imp.appendChild(chi);
 
-    var tema = scheda('Theme', 'Pick a ready-made look, then change any part of it.');
-    perChi(tema, 'Theme');
-    temi(tema);
-    pezzo(tema, 'Light or dark', 'modo', 'scelte');
-    pezzo(tema, 'Background', 'sfondo', 'campioni');
-    pezzo(tema, 'Page', 'carta', 'campioni');
-    pezzo(tema, 'Accent colour', 'accento', 'campioni');
+    var tema = scheda('tema', 'Theme', 'Pick a ready-made look, then change any part of it.', function () { return conChi(nomeDi(A.TEMI, A.temaAttivo()) || 'Your own mix'); });
+    perChi(tema.dentro);
+    temi(tema.dentro);
+    pezzo(tema.dentro, 'Light or dark', 'modo', 'scelte');
+    pezzo(tema.dentro, 'Background', 'sfondo', 'campioni');
+    pezzo(tema.dentro, 'Page', 'carta', 'campioni');
+    pezzo(tema.dentro, 'Accent colour', 'accento', 'campioni');
     imp.appendChild(tema);
 
-    var testo = scheda('Text', 'The same settings are under \u201cAa\u201d while you read.');
-    perChi(testo, 'Text');
-    menu(testo, 'Font', 'carattere');
-    menu(testo, 'Chapter titles', 'titoli');
-    grandezza(testo);
-    pezzo(testo, 'Line spacing', 'interlinea', 'scelte');
-    pezzo(testo, 'Alignment', 'allinea', 'scelte');
-    saggio(testo);
+    var testo = scheda('testo', 'Text', 'Pinch the page while you read, or open \u201cAa\u201d, to change the size.', function () { return conChi(nomeDi(A.VOCI.carattere, A.stato().carattere)); });
+    perChi(testo.dentro);
+    var esempio = saggio(testo.dentro);
+    menu(testo.dentro, 'Font', 'carattere');
+    menu(testo.dentro, 'Chapter titles', 'titoli');
+    // aperto un elenco, il saggio sale in cima allo schermo e l'elenco gli sta subito sotto
+    testo.dentro.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.apri-elenco') : null;
+      if (b && b.getAttribute('aria-expanded') === 'true') {
+        var su = $('vista-impostazioni').querySelector('.cornice').getBoundingClientRect().height + esempio.getBoundingClientRect().height + 8;
+        window.scrollBy(0, b.getBoundingClientRect().top - su);
+      }
+    });
+    pezzo(testo.dentro, 'Line spacing', 'interlinea', 'scelte');
+    pezzo(testo.dentro, 'Alignment', 'allinea', 'scelte');
     imp.appendChild(testo);
 
     var capo = bottone('da-capo');

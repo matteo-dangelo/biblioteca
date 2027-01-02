@@ -5,8 +5,19 @@ body.v-impostazioni { color: #F1E6D0; }
 #vista-impostazioni .cornice { position: sticky; top: 0; z-index: 4; }
 #impostazioni-corpo { flex: 1 0 auto; }
 .imp { box-sizing: border-box; max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.imp .scheda { max-width: none; width: 100%; padding: 16px 16px 20px; }
+.imp .scheda { max-width: none; width: 100%; padding: 0; }
+.scheda-dentro { padding: 0 16px 20px; }
 .imp h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 28px; line-height: 32px; }
+/* il titolo apre e chiude la scheda; da chiusa dice accanto la scelta in vigore */
+.scheda-testa {
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 62px; margin: 0; padding: 12px 18px 12px 16px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.scheda-testa .nome { flex: none; }
+.scheda-testa .valore { flex: 1; min-width: 0; text-align: right; font: 600 13.5px/18px var(--sans); color: var(--inchiostro2); }
+.scheda-testa i { flex: none; width: 8px; height: 8px; margin: -5px 2px 0 auto; border-right: 2px solid var(--accento); border-bottom: 2px solid var(--accento); transform: rotate(45deg); }
+.scheda-testa[aria-expanded="true"] i { margin-top: 5px; transform: rotate(225deg); }
+.imp .scheda p.per-chi { margin: 0 0 4px; font: 600 13.5px/19px var(--sans); color: var(--accento); }
 .imp .scheda p.nota { margin: 4px 0 14px; font-family: var(--sans); font-size: 13.5px; line-height: 19px; color: var(--inchiostro2); }
 .imp h3 { margin: 20px 0 8px; font: 600 12.5px/18px var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accento); }
 
@@ -26,7 +37,6 @@ body.v-impostazioni { color: #F1E6D0; }
 .scelte.colonna .scelta .nome { display: block; }
 #imp-ambito .scelta { font: 600 14.5px/1.25 var(--sans); }
 .universi-imp .scelta { flex: 1 1 auto; white-space: nowrap; }
-.imp h2 .per-chi { display: block; margin-top: 1px; font: 600 13.5px/19px var(--sans); color: var(--accento); }
 
 /* ------------------------------------------------------------ i caratteri: quello in uso, e l'elenco che si apre */
 .menu-caratteri { margin-top: 8px; }
@@ -83,12 +93,15 @@ body.v-impostazioni { color: #F1E6D0; }
 .tema[aria-pressed="true"] { border-color: var(--inchiostro); box-shadow: 0 0 0 1px var(--inchiostro); }
 .tema[aria-pressed="true"] .nome::after { content: ' \2713'; color: var(--accento); }
 
-/* ------------------------------------------------------------ grandezza e saggio */
+/* ------------------------------------------------------------ grandezza (pannello «Aa») e saggio */
 .riga-corpo { display: flex; align-items: center; gap: 6px; }
 .riga-corpo input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--rosso); cursor: pointer; }
+/* il saggio resta fermo sotto la testata mentre si scorrono i comandi del testo; grande al più 20 px, perché lasci posto all'elenco */
 .saggio {
-  margin-top: 20px; padding: 18px 18px 20px; border: 1px solid var(--filo-m); border-radius: 2px;
-  font-family: var(--serif); font-size: calc(var(--corpo) * var(--scala)); line-height: var(--interlinea);
+  position: sticky; z-index: 2; top: 64px; margin: 0 -16px; padding: 14px 18px 16px;
+  border-top: 1px solid var(--filo-m); border-bottom: 1px solid var(--filo-m);
+  background-color: var(--carta); background-image: var(--carta-img); background-size: 256px 256px; box-shadow: 0 6px 9px -6px rgba(0,0,0,0.4);
+  font-family: var(--serif); font-size: calc(min(var(--corpo), 20px) * var(--scala)); line-height: var(--interlinea);
 }
 .saggio .titolo { margin: 4px 0 0.8em; text-align: center; font-family: var(--titoli); font-size: calc(1.53em * var(--scala-titoli)); line-height: 1.17; text-wrap: balance; }
 .imp .scheda .saggio p { margin: 0; font: inherit; text-indent: 1.3em; text-align: var(--allinea); hyphens: auto; -webkit-hyphens: auto; }
@@ -99,6 +112,8 @@ body.v-impostazioni { color: #F1E6D0; }
 }
 
 @media (min-width: 900px) {
-  .imp .scheda { padding: 22px 26px 26px; }
+  .scheda-dentro { padding: 0 26px 26px; }
+  .scheda-testa { padding: 14px 28px 14px 26px; }
+  .saggio { top: 72px; margin: 0 -26px; padding: 16px 28px 18px; }
   .temi { grid-template-columns: repeat(4, 1fr); }
 }
