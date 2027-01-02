@@ -8,6 +8,11 @@
    numerati degli altri volumi, e sotto la sua etichetta sul bordo del ripiano. In cima, se in questo
    universo c'è un segnalibro, l'ultimo libro letto di questo universo.
 
+   L'archivio è lo stesso scaffale, con le opere messe via: stessi universi, stessi temi, stessi ripiani. Un'opera
+   intera (saga o libro singolo) ci va dalla sua pagina e da lì ritorna; le altre parti dell'app non cambiano: dall'archivio
+   si legge come dallo scaffale e i segnalibri restano. Chi ci sta è scritto nella memoria del dispositivo
+   (biblioteca.archivio: { id dell'opera: quando }).
+
    La pagina della saga: tutti i suoi libri su un solo ripiano. Se non entrano nella larghezza
    dello schermo, i tomi si fanno più piccoli (due misure); se non basta, il ripiano scorre di lato.
 
@@ -18,6 +23,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var catalogo = null;
   var corrente = '';                 // l'universo sullo scaffale: all'inizio quello predefinito
+  var inArchivio = false;            // si sta guardando l'archivio, non lo scaffale
   var PAROLE = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
                 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
@@ -77,11 +83,47 @@
     ogniLibro(function (b, s, u) { if (b.id === id) t = { libro: b, saga: s, universo: u }; });
     return t;
   }
+  // ------------------------------------------------------------ archivio
+  var ARCHIVIO = 'biblioteca.archivio';
+  function archivio() {
+    var a = null;
+    try { a = JSON.parse(window.Memoria.leggi(ARCHIVIO)); } catch (e) { a = null; }
+    return a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+  }
+  function archiviata(s) { return !!archivio()[s.id]; }
+  function archivia(s, si) {
+    var a = archivio();
+    if (si) a[s.id] = new Date().toISOString(); else delete a[s.id];
+    window.Memoria.scrivi(ARCHIVIO, JSON.stringify(a));
+  }
+  function opereDi(u, messeVia) { var a = archivio(); return u.saghe.filter(function (s) { return !!a[s.id] === messeVia; }); }
+  function quantiLibri(opere) { return opere.reduce(function (t, s) { return t + s.libri.length; }, 0); }
+  // In fondo alla pagina di un'opera: la mette in archivio o la riporta sullo scaffale. La pagina resta aperta e il bottone
+  // diventa il suo contrario: se è stato uno sbaglio, si torna indietro con un altro tocco.
+  function bottoneArchivio(s, stato) {
+    var b = el('button', 'metti-via');
+    b.type = 'button';
+    var metti = function () {
+      var si = archiviata(s);
+      b.textContent = si ? 'Return to the library' : 'Move to the archive';
+      b.dataset.v = si ? 'riporta' : 'archivia';
+      stato.hidden = !si;
+    };
+    metti();
+    b.addEventListener('click', function () {
+      var si = !archiviata(s);
+      archivia(s, si);
+      metti();
+      window.App.avvisa(si ? s.titolo + ' is now in the archive.' : s.titolo + ' is back in the library.');
+    });
+    return b;
+  }
+
   // il segnalibro più recente dentro una saga o dentro un universo
   function ultimaLettura(saga, universo) {
     var meglio = null;
     ogniLibro(function (b, s, u) {
-      if ((saga && s !== saga) || (universo && u !== universo)) return;
+      if ((saga && s !== saga) || (universo && (u !== universo || archiviata(s)))) return;      // sullo scaffale non si riprende un'opera messa via
       var g = window.Memoria.segno(b.id);
       if (g && (!meglio || String(g.quando || '') > String(meglio.segno.quando || ''))) meglio = { libro: b, saga: s, universo: u, segno: g };
     });
@@ -161,13 +203,14 @@
     try { c = JSON.parse(window.Memoria.leggi(CASSETTI)); } catch (e) { c = null; }
     return c && typeof c === 'object' ? c : {};
   }
+  function qualeCassetto(u) { return (inArchivio ? 'archivio:' : '') + u.id; }
   function cassettoAperto(u, daSolo) {
-    var c = cassetti();
-    return typeof c[u.id] === 'boolean' ? c[u.id] : daSolo;
+    var c = cassetti(), k = qualeCassetto(u);
+    return typeof c[k] === 'boolean' ? c[k] : daSolo;
   }
   function ricordaCassetto(u, aperto) {
     var c = cassetti();
-    c[u.id] = aperto;
+    c[qualeCassetto(u)] = aperto;
     window.Memoria.scrivi(CASSETTI, JSON.stringify(c));
   }
 
@@ -186,7 +229,7 @@
         if (corrente === x.id) return;
         corrente = x.id;
         window.Aspetto.vedi(x.sigla);
-        disegnaScaffale();
+        disegnaScaffale(inArchivio);
       });
       dentro.appendChild(b);
     });
@@ -241,8 +284,30 @@
     });
   }
 
-  function disegnaScaffale() {
+  // Quando non c'è niente da mostrare: l'archivio ancora vuoto, o un universo finito tutto in archivio.
+  function vuoto(u) {
+    var fondo = el('div', 'sotto tx-back u-' + u.sigla), c = el('div', 'scheda vuoto tx-paper');
+    if (inArchivio) {
+      c.appendChild(el('h2', '', 'Nothing here yet'));
+      c.appendChild(el('p', '', 'Open a saga or a single book and choose \u201cMove to the archive\u201d at the bottom of its page. It leaves the library and waits here, bookmarks included, until you call it back.'));
+    } else {
+      c.appendChild(el('h2', '', 'This shelf is empty'));
+      c.appendChild(el('p', '', 'Everything from ' + u.nome + ' is in the archive.'));
+      var b = el('button', 'apri', 'Open the archive');
+      b.type = 'button';
+      b.addEventListener('click', function () { window.App.vai({ vista: 'archivio' }); });
+      c.appendChild(b);
+    }
+    fondo.appendChild(c);
+    return fondo;
+  }
+
+  function disegnaScaffale(messeVia) {
+    inArchivio = !!messeVia;
     var corpo = $('scaffale-corpo'), mobile = corpo.parentNode;
+    $('scaffale-nome').textContent = inArchivio ? 'Archive' : 'Biblioteca MDA';
+    $('apri-archivio').hidden = inArchivio; $('archivio-indietro').hidden = !inArchivio;
+    $('vista-scaffale').classList.toggle('archivio', inArchivio);
     corpo.textContent = '';
     var u = universoCorrente();
     if (!u) { $('universi').hidden = true; return; }
@@ -251,16 +316,17 @@
     var cs = window.getComputedStyle(mobile);
     var m = { tw: parseFloat(cs.getPropertyValue('--tw')), sw: parseFloat(cs.getPropertyValue('--sw')), st: parseFloat(cs.getPropertyValue('--st')) };
 
-    var ul = ultimaLettura(null, u);
+    var ul = inArchivio ? null : ultimaLettura(null, u);
     if (ul) corpo.appendChild(riprendi(ul));
 
     // le saghe da una parte, i libri singoli dall'altra
-    var saghe = u.saghe.filter(eSaga);
-    var singoli = u.saghe.filter(function (s) { return !eSaga(s); });
-    var libriDi = function (opere) { return opere.reduce(function (t, s) { return t + s.libri.length; }, 0); };
+    var opere = opereDi(u, inArchivio);
+    if (!opere.length) { corpo.appendChild(vuoto(u)); return; }
+    var saghe = opere.filter(eSaga);
+    var singoli = opere.filter(function (s) { return !eSaga(s); });
     var raccolte = saghe.some(function (s) { return s.raccolta; });
     [{ id: 'saghe', nome: raccolte ? 'Sagas and collections' : 'Sagas', opere: saghe,
-       conto: saghe.length + (saghe.length === 1 ? ' saga' : ' sagas') + ' \u00b7 ' + libriDi(saghe) + ' books' },
+       conto: saghe.length + (saghe.length === 1 ? ' saga' : ' sagas') + ' \u00b7 ' + quantiLibri(saghe) + ' books' },
      { id: 'singoli', nome: 'Single books', opere: singoli,
        conto: singoli.length + (singoli.length === 1 ? ' book' : ' books') }
     ].forEach(function (g) {
@@ -274,7 +340,7 @@
       if (g.id !== 'singoli') { ripiani(sez, g.opere, m); return; }
 
       // i libri singoli: il binario è il frontale di un cassetto, i ripiani stanno dentro
-      var aperto = cassettoAperto(u, !saghe.length);
+      var aperto = cassettoAperto(u, inArchivio || !saghe.length);      // in archivio si trova aperto: ci si va per cercare qualcosa
       var maniglia = bottone('maniglia'), dentro = el('div', 'cassetto-dentro'), vano = el('div', 'cassetto-vano');
       maniglia.appendChild(el('i'));
       vano.id = 'cassetto-singoli';
@@ -315,7 +381,7 @@
     corpo.className = 'u-' + u.sigla;
     corrente = u.id;                   // tornando allo scaffale si ritrova questo universo
     $('saga-universo').textContent = u.nome;
-    $('saga-indietro').setAttribute('aria-label', 'Back to the library');
+    $('saga-indietro').setAttribute('aria-label', archiviata(s) ? 'Back to the archive' : 'Back to the library');
     var ul = ultimaLettura(s), segnato = null, piu = eSaga(s);
 
     var rip = el('div', 'ripiano-saga scorrevole'), dentro = el('div', 'dentro');
@@ -344,6 +410,8 @@
     }
 
     var sotto = el('div', 'sotto tx-back'), scheda = el('div', 'scheda tx-paper');
+    var messa = el('div', 'sopra', 'In the archive');
+    scheda.appendChild(messa);
     scheda.appendChild(el('h1', '', s.titolo));
     scheda.appendChild(el('div', 'quanti', quanti(s)));
     if (s.presentazione) scheda.appendChild(el('p', '', s.presentazione));
@@ -362,6 +430,7 @@
       var momenti = scaletta(s.libri[0]);
       if (momenti) scheda.appendChild(momenti);
     }
+    scheda.appendChild(bottoneArchivio(s, messa));
     sotto.appendChild(scheda);
     corpo.appendChild(sotto);
     return s.titolo;
@@ -414,7 +483,7 @@
       var u = universoCorrente();
       if (u) window.Aspetto.ricordaSigla(u.sigla);     // così al prossimo avvio il tema dell'universo c'è dal primo disegno
     },
-    universi: function () { return pieni().map(function (u) { return { id: u.id, nome: u.nome, sigla: u.sigla, libri: u.libri }; }); },
+    universi: function () { return pieni().map(function (u) { return { id: u.id, nome: u.nome, sigla: u.sigla, libri: quantiLibri(opereDi(u, false)) }; }); },      // libri: quelli sullo scaffale
     vaiUniverso: function (id) { corrente = id; },
     // la sigla dell'universo che una vista fa vedere: serve ai temi «per universo»
     siglaDi: function (s) {
@@ -423,7 +492,8 @@
       return u ? u.sigla : '';
     },
     momentiDi: function (id) { var t = trovaLibro(id); return t && t.libro.scaletta ? t.libro.scaletta : []; },
-    mostra: disegnaScaffale,
+    mostra: disegnaScaffale,            // mostra(true): l'archivio
+    inArchivio: function (id) { var t = trovaSaga(id); return !!t && archiviata(t.saga); },
     mostraSaga: disegnaSaga,            // restituisce il titolo della saga, o '' se non esiste
     haSaga: function (id) { return !!trovaSaga(id); },
     mostraLibro: disegnaLibro,          // la scheda di un libro: restituisce «Saga · Libro», o '' se non esiste

@@ -1,7 +1,8 @@
 /* Biblioteca MDA, la pagina delle impostazioni.
 
-   Tre schede: con quale universo si apre la biblioteca; il tema (quelli pronti e, sotto, i pezzi di cui
-   è fatto: chiaro o scuro, sfondo, carta, accento); il testo (carattere, grandezza, righe).
+   Quattro schede: con quale universo si apre la biblioteca; se l'aspetto è uno per tutti o uno per universo
+   (e allora di quale si sta scegliendo); il tema (quelli pronti e, sotto, i pezzi di cui è fatto: chiaro o
+   scuro, sfondo, carta, accento); il testo (caratteri, grandezza, righe).
    Le scelte e i loro valori stanno in aspetto.js; qui si disegnano soltanto. La pagina stessa è fatta
    di carta e di sfondo: ogni scelta si vede subito. */
 (function () {
@@ -60,6 +61,62 @@
     aggiorna.push(disegna);
   }
 
+  // ------------------------------------------------------------ un aspetto per tutti, o uno per universo
+  // Separati, le linguette dicono di quale universo è l'aspetto che si sta scegliendo: la pagina intera lo mostra.
+  function nomeQui() {
+    var n = '';
+    window.Scaffale.universi().forEach(function (u) { if (u.sigla === A.qui()) n = u.nome; });
+    return n;
+  }
+  function ambito(dentro) {
+    var due = el('div', 'scelte colonna'), resto = el('div');
+    due.setAttribute('role', 'group'); due.setAttribute('aria-label', 'These choices apply to');
+    due.id = 'imp-ambito'; resto.id = 'imp-universi';
+    dentro.appendChild(due); dentro.appendChild(resto);
+    function disegna() {
+      due.textContent = ''; resto.textContent = '';
+      [[false, 'One look for every universe'], [true, 'Each universe has its own look']].forEach(function (x) {
+        var b = bottone('scelta');
+        b.dataset.v = x[0] ? 'uno' : 'tutti';
+        b.setAttribute('aria-pressed', String(A.separa() === x[0]));
+        b.appendChild(el('span', 'nome', x[1]));
+        b.addEventListener('click', function () { A.mettiSepara(x[0]); });
+        due.appendChild(b);
+      });
+      if (!A.separa()) return;
+      resto.appendChild(el('h3', '', 'You are now choosing for'));
+      var g = el('div', 'scelte universi-imp');
+      g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'You are now choosing for');
+      window.Scaffale.universi().forEach(function (u) {
+        var b = bottone('scelta');
+        b.dataset.v = u.sigla;
+        b.setAttribute('aria-pressed', String(u.sigla === A.qui()));
+        b.appendChild(el('span', 'nome', u.nome));
+        b.addEventListener('click', function () { A.vedi(u.sigla); });
+        g.appendChild(b);
+      });
+      resto.appendChild(g);
+    }
+    disegna();
+    aggiorna.push(disegna);
+  }
+  // il titolo di una scheda dice per chi valgono le sue scelte, quando ogni universo ha le sue
+  function perChi(s, titolo) {
+    var h = s.querySelector('h2');
+    function disegna() {
+      h.textContent = titolo;
+      if (A.separa()) h.appendChild(el('span', 'per-chi', nomeQui()));
+    }
+    disegna();
+    aggiorna.push(disegna);
+  }
+  function menu(dentro, titolo, chiave) {
+    var g = el('div', 'menu-caratteri');
+    g.id = 'imp-' + chiave;
+    dentro.appendChild(g);
+    A.elenco(chiave, g, titolo);
+  }
+
   // ------------------------------------------------------------ i temi pronti
   function temi(dentro) {
     var griglia = el('div', 'temi');
@@ -106,6 +163,7 @@
     function metti(px) { cursore.value = Math.round(A.mettiCorpo(px, true)); }
     cursore.addEventListener('input', function () { A.mettiCorpo(+cursore.value, false); });
     cursore.addEventListener('change', function () { metti(+cursore.value); });
+    aggiorna.push(function () { cursore.value = Math.round(A.corpo()); });
     meno.addEventListener('click', function () { metti(+cursore.value - 1); });
     piu.addEventListener('click', function () { metti(+cursore.value + 1); });
     riga.appendChild(meno); riga.appendChild(cursore); riga.appendChild(piu);
@@ -116,7 +174,8 @@
   function saggio(dentro) {
     var s = el('div', 'saggio');
     s.setAttribute('aria-label', 'Sample of the text');
-    s.appendChild(el('div', 'numero', 'Chapter One'));
+    s.appendChild(el('div', 'numero', 'I'));
+    s.appendChild(el('div', 'titolo', 'The Road to the River'));
     var p1 = el('p', 'primo'), p2 = el('p');
     p1.appendChild(document.createTextNode('The road ran on beyond the last houses, and for a long while nobody spoke. '));
     p1.appendChild(el('i', '', 'It was late in the year;'));
@@ -136,7 +195,12 @@
     universi(casa);
     imp.appendChild(casa);
 
+    var chi = scheda('One look or three', 'Theme, page, fonts, size and lines can be the same everywhere, or belong to one universe only.');
+    ambito(chi);
+    imp.appendChild(chi);
+
     var tema = scheda('Theme', 'Pick a ready-made look, then change any part of it.');
+    perChi(tema, 'Theme');
     temi(tema);
     pezzo(tema, 'Light or dark', 'modo', 'scelte');
     pezzo(tema, 'Background', 'sfondo', 'campioni');
@@ -145,19 +209,19 @@
     imp.appendChild(tema);
 
     var testo = scheda('Text', 'The same settings are under \u201cAa\u201d while you read.');
-    pezzo(testo, 'Font', 'carattere', 'scelte colonna');
+    perChi(testo, 'Text');
+    menu(testo, 'Font', 'carattere');
+    menu(testo, 'Chapter titles', 'titoli');
     grandezza(testo);
     pezzo(testo, 'Line spacing', 'interlinea', 'scelte');
     pezzo(testo, 'Alignment', 'allinea', 'scelte');
     saggio(testo);
     imp.appendChild(testo);
 
-    var capo = bottone('da-capo', 'Back to the original look');
-    capo.addEventListener('click', function () {
-      A.daCapo();
-      var c = $('imp-cursore');
-      if (c) c.value = Math.round(A.corpo());
-    });
+    var capo = bottone('da-capo');
+    var scritta = function () { capo.textContent = 'Back to the original look' + (A.separa() ? ', for ' + nomeQui() : ''); };
+    scritta(); aggiorna.push(scritta);
+    capo.addEventListener('click', A.daCapo);
     imp.appendChild(capo);
     corpo.appendChild(imp);
   }

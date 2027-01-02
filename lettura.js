@@ -22,7 +22,7 @@
   var INDIETRO = 1600;                 // px: sotto questa distanza dall'inizio si aggiunge il capitolo prima
   var TENUTI = 4;                      // capitoli tenuti nella pagina mentre si legge di seguito
   var TROVATI = 200;                   // quanti risultati di una ricerca si elencano
-  var CHIAVE = { corpo: 'biblioteca.corpo', segno: 'biblioteca.segno.' };
+  var CHIAVE = { segno: 'biblioteca.segno.' };
 
   var $ = function (id) { return document.getElementById(id); };
   var radice = document.documentElement;
@@ -31,8 +31,10 @@
 
   var libro = null, n = 0;             // il libro e il numero dei capitoli
   var primo = 0, ultimo = -1;          // capitoli presenti nella pagina
-  // L'apertura: le pagine che nel PDF vengono prima del testo (copertina, ex libris, frontespizio, indice), come
-  // immagini. Nella pagina fa da capitolo numero -1, prima del primo: il libro comincia da lì, dalla copertina.
+  // L'apertura: le pagine che nel PDF vengono prima del testo. La copertina è un'immagine; ex libris, frontespizio e indice
+  // li compone l'app, sulla stessa carta e con gli stessi caratteri del libro (scelta di Matteo, 2.1.2027: prima erano immagini del PDF).
+  // Nella pagina fa da capitolo numero -1, prima del primo: il libro comincia da lì, dalla copertina. Ogni pagina del PDF è un blocco
+  // (data-b 0, 1, 2...), col suo numero: il conto delle pagine resta quello del PDF.
   var fronte = null, minimo = 0;       // le pagine d'apertura del libro aperto; -1 se ci sono, se no 0
   var corpo = 19;
   var pronto = false;                  // falso finché la pagina non è al suo posto: prima non si salva
@@ -79,21 +81,61 @@
     return f;
   }
 
+  function nuovo(tag, classe, testo) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  }
+  // L'indice del libro: le righe dal capitolo «da» al capitolo «a» (escluso). Ogni riga porta al suo capitolo.
+  function righeIndice(f, da, a) {
+    for (var i = da; i < a; i++) (function (i) {
+      var cap = libro.capitoli[i], r = nuovo('button', 'riga-indice');
+      r.type = 'button';
+      if (cap.parte) f.appendChild(nuovo('div', 'parte', cap.parte));
+      if (numerato) r.appendChild(nuovo('span', 'n', cap.numero || ''));
+      r.appendChild(nuovo('span', 't', cap.titolo));
+      if (cap.pagina) { r.appendChild(nuovo('i')); r.appendChild(nuovo('span', 'p', cap.pagina)); }
+      r.addEventListener('click', function () { vai(i, -1, 0); segna(); });
+      f.appendChild(r);
+    })(i);
+  }
+  var numerato = false;                // questo libro ha i capitoli numerati
   function apertura() {
-    var s = document.createElement('section');
+    var s = document.createElement('section'), quante = fronte.pagine.length, pagineIndice = quante - 3, i;
     s.className = 'apertura'; s.dataset.c = -1;
-    fronte.pagine.forEach(function (indirizzo, i) {
-      var f = document.createElement('figure');
-      f.className = 'foglio blocco' + (i === 0 ? ' copertina' : ''); f.dataset.c = -1; f.dataset.b = i;
-      f.style.aspectRatio = fronte.larga + ' / ' + fronte.alta;      // il posto c'è prima che l'immagine arrivi
+    numerato = libro.capitoli.some(function (c) { return !!c.numero; });
+    for (i = 0; i < quante; i++) {
+      var f = document.createElement(i === 0 ? 'figure' : 'div');
+      f.className = 'foglio blocco ' + (i === 0 ? 'copertina' : i === 1 ? 'ex-libris' : i === 2 ? 'frontespizio' : 'indice-libro');
+      f.dataset.c = -1; f.dataset.b = i;
       var segno = document.createElement('span');                     // come nel testo: qui comincia la pagina i + 1
       segno.className = 'pag'; segno.dataset.n = i + 1; f.appendChild(segno);
-      var im = document.createElement('img');
-      im.alt = i === 0 ? 'Cover' : 'Page ' + (i + 1); im.decoding = 'async'; im.draggable = false;
-      im.width = fronte.larga; im.height = fronte.alta; im.src = indirizzo;
-      f.appendChild(im);
+      if (i === 0) {
+        f.style.aspectRatio = fronte.larga + ' / ' + fronte.alta;      // il posto c'è prima che l'immagine arrivi
+        var im = document.createElement('img');
+        im.alt = 'Cover'; im.decoding = 'async'; im.draggable = false;
+        im.width = fronte.larga; im.height = fronte.alta; im.src = fronte.pagine[0];
+        f.appendChild(im);
+      } else if (i === 1) {
+        f.appendChild(nuovo('div', 'numero', 'Ex libris'));
+        f.appendChild(fregio());
+        var sigla = $('sigla-mda').cloneNode(true);
+        sigla.removeAttribute('id'); sigla.removeAttribute('hidden');
+        f.appendChild(sigla);
+      } else if (i === 2) {
+        f.appendChild(nuovo('h1', '', libro.titolo));
+        f.appendChild(fregio());
+        if (libro.sottotitolo) f.appendChild(nuovo('div', 'sottotitolo', libro.sottotitolo));
+      } else {
+        // un indice lungo nel PDF occupa due pagine: 31 righe sulla prima in A Song of Ice and Fire, 18 negli altri
+        var prime = radice.dataset.u === 'a' ? 31 : 18, k = i - 3;
+        var da = k === 0 ? 0 : Math.min(n, prime * k), a = k === pagineIndice - 1 ? n : Math.min(n, prime * (k + 1));
+        if (k === 0) { f.appendChild(nuovo('h2', '', 'Index')); f.appendChild(fregio()); } else f.classList.add('seguito');
+        righeIndice(f, da, a);
+      }
       s.appendChild(f);
-    });
+    }
     return s;
   }
 
@@ -409,7 +451,7 @@
   function fissa() {                   // a gesto finito: mezzo punto tondo, e si ricorda
     var tondo = Math.round(corpo * 2) / 2;
     if (tondo !== corpo) imposta(tondo);
-    memoria.scrivi(CHIAVE.corpo, String(corpo));
+    aspetto.mettiCorpo(corpo, true);   // per tutti, o solo per questo universo: lo sa aspetto.js
     riempiFondo();
   }
 
@@ -492,11 +534,17 @@
   $('velo').addEventListener('click', chiudi);
   document.addEventListener('keydown', function (e) { toccato = true; if (e.key === 'Escape') chiudi(); });
   document.addEventListener('mousedown', function () { toccato = true; });
-  $('apri-corpo').addEventListener('click', function () { apriPannello('pannello-corpo', this); });
+  $('apri-corpo').addEventListener('click', function () { rinomina(); apriPannello('pannello-corpo', this); });
 
-  // Nel pannello «Aa», sotto la grandezza: carattere, righe, chiaro o scuro, carta (gli stessi delle impostazioni).
+  // Nel pannello «Aa», sotto la grandezza: per chi valgono le scelte, caratteri, righe, chiaro o scuro, carta (gli stessi delle impostazioni).
   var aspetto = window.Aspetto;
-  aspetto.gruppo('carattere', $('corpo-carattere'));
+  var rinomina = aspetto.ambito($('corpo-ambito'), function () {
+    var nome = '';
+    if (libro) window.Scaffale.universi().forEach(function (u) { if (u.sigla === aspetto.qui()) nome = u.nome; });
+    return nome;
+  });
+  aspetto.elenco('carattere', $('corpo-carattere'), 'Font');
+  aspetto.elenco('titoli', $('corpo-titoli'), 'Chapter titles');
   aspetto.gruppo('interlinea', $('corpo-righe'));
   aspetto.gruppo('allinea', $('corpo-allinea'));
   aspetto.gruppo('modo', $('corpo-modo'));
@@ -520,6 +568,8 @@
     fermo = libro && pronto ? alla(RIGA) : null;
     if (fermo) { var r = fermo.el.getBoundingClientRect(); if (r.top > fermo.y) fermo.y = r.top; }   // in cima al libro il primo blocco sta sotto la riga
   }, function () {
+    if (!libro) return;
+    corpo = aspetto.corpo(); cursore.value = Math.round(corpo);      // la grandezza può essere quella di un altro aspetto
     if (!fermo) return;
     var questo = fermo;
     rimetti();

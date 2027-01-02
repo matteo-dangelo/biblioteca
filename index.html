@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" href="icone/icona-192.png">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="caratteri.css">
 <link rel="stylesheet" href="scaffale.css">
 <link rel="stylesheet" href="lettura.css">
 <link rel="stylesheet" href="impostazioni.css">
@@ -23,15 +24,19 @@
   try {
     var a = JSON.parse(window.localStorage.getItem('biblioteca.aspetto') || 'null'), h = document.documentElement;
     if (!a || !a.sfondo) return;
+    var u = a.sigla, px = window.localStorage.getItem('biblioteca.corpo');
+    if (a.separa === true && a.per && a.per[u]) { a = a.per[u]; px = a.corpo || px; }      // ogni universo ha il suo aspetto
     var scuro = a.modo === 'scuro' || (a.modo === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     h.dataset.sfondo = a.sfondo; h.dataset.modo = scuro ? 'scuro' : 'chiaro';
     h.dataset.carta = scuro ? a.cartaScura : a.cartaChiara;
-    h.dataset.accento = a.accento; h.dataset.allinea = a.allinea;
-    if (a.sigla) h.dataset.u = a.sigla;
+    h.dataset.accento = a.accento; h.dataset.allinea = a.allinea; h.dataset.titoli = a.titoli || 'testo';
+    if (u) h.dataset.u = u;
     if (a.sfondo !== 'legno') h.classList.add('piatto');
     if (a.pila) h.style.setProperty('--serif', a.pila);
     if (a.scala) h.style.setProperty('--scala', a.scala);
     if (a.righe) h.style.setProperty('--interlinea', a.righe);
+    if (a.pilaTitoli) { h.style.setProperty('--titoli', a.pilaTitoli); h.style.setProperty('--scala-titoli', a.scalaTitoli || 1); }
+    if (px >= 14 && px <= 46) h.style.setProperty('--corpo', px + 'px');
   } catch (e) { /* resta la biblioteca di legno */ }
 })();
 </script>
@@ -44,7 +49,13 @@
     <div class="montante sx tx-up" aria-hidden="true"></div>
     <div class="montante dx tx-up" aria-hidden="true"></div>
     <header class="cornice tx-plank">
-      <h1 class="targa grande">Biblioteca MDA</h1>
+      <button type="button" class="icona archivio" id="apri-archivio" aria-label="Archive">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M9.5 13h5"></path></svg>
+      </button>
+      <button type="button" class="icona indietro" id="archivio-indietro" aria-label="Back to the library" hidden>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"></path></svg>
+      </button>
+      <h1 class="targa grande" id="scaffale-nome">Biblioteca MDA</h1>
       <button type="button" class="icona ingranaggio" id="apri-impostazioni" aria-label="Settings">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"></circle><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"></path></svg>
       </button>
@@ -136,7 +147,9 @@
       <input type="range" id="corpo-cursore" min="14" max="46" step="1" aria-label="Text size">
       <button type="button" class="passo grande" id="corpo-piu" aria-label="Larger text">A</button>
     </div>
-    <div class="scelte" id="corpo-carattere" role="group" aria-label="Font"></div>
+    <div class="scelte ambito" id="corpo-ambito" role="group" aria-label="These choices apply to"></div>
+    <div class="menu-caratteri" id="corpo-carattere"></div>
+    <div class="menu-caratteri" id="corpo-titoli"></div>
     <div class="scelte" id="corpo-righe" role="group" aria-label="Line spacing"></div>
     <div class="scelte" id="corpo-allinea" role="group" aria-label="Alignment"></div>
     <div class="scelte" id="corpo-modo" role="group" aria-label="Light or dark"></div>
@@ -177,6 +190,7 @@
 
   <main class="pagina tx-paper" id="pagina">
     <svg class="nastro" aria-hidden="true" width="14" height="74" viewBox="0 0 14 74"><path d="M0 0h14v74l-7-8-7 8z"></path></svg>
+    <svg class="sigla-mda" id="sigla-mda" role="img" aria-label="MDA" viewBox="0 0 100 100" hidden><path fill="currentColor" d="M93.45 90.31Q93.44 90.31 93.43 90.31Q93.40 87.75 93.30 84.78Q93.16 80.41 93.16 75.68Q93.16 70.50 93.58 64.35Q94.0 58.19 94.0 54.03Q94.0 44.56 90.79 36.05Q88.50 29.96 84.81 24.89Q87.31 23.37 92.29 23.37Q92.57 23.37 92.57 22.71Q92.57 22.04 92.29 22.04Q90.08 22.04 87.97 22.15Q85.89 22.26 82.74 22.26Q82.21 21.63 81.66 21.02Q75.73 14.50 67.29 10.80Q58.86 7.09 48.40 7.09Q36.40 7.09 26.78 13.20Q21.03 16.85 16.72 22.24Q15.86 22.26 14.91 22.26Q13.43 22.26 11.23 22.15Q9.03 22.04 7.05 22.04Q6.78 22.04 6.78 22.71Q6.78 23.37 7.05 23.37Q11.07 23.37 14.05 25.96Q12.73 28.02 11.58 30.28Q6.00 41.25 6.00 55.99Q6.00 59.91 6.35 65.42Q6.70 70.92 6.70 75.67Q6.70 80.41 6.49 84.68Q6.34 87.72 6.30 90.35Q6.00 90.48 6.00 91.05Q6.00 91.07 6.00 91.08Q6.00 91.10 6.00 91.12Q6.00 91.79 6.27 91.79L6.28 91.79Q6.28 92.11 6.28 92.43Q6.28 92.77 7.12 92.77Q7.95 92.77 7.95 92.43Q7.95 92.10 7.96 91.78Q9.69 91.76 11.18 91.68Q11.22 91.68 11.26 91.68Q13.92 91.57 17.00 91.57Q20.17 91.57 22.77 91.68Q25.37 91.79 27.83 91.79Q28.00 91.79 28.06 91.53Q28.16 91.54 28.25 91.55Q31.33 91.79 35.03 91.79Q35.65 91.79 35.65 91.05Q35.65 90.31 35.03 90.31Q27.31 90.31 24.44 86.67Q22.78 84.56 23.16 81.15H42.23L47.04 91.01Q47.26 91.46 48.02 91.46Q48.78 91.46 48.89 91.01L53.13 81.15H71.62Q74.14 86.49 72.83 88.38Q71.49 90.31 65.41 90.31Q64.92 90.31 64.92 91.05Q64.92 91.79 65.41 91.79Q66.39 91.79 67.32 91.77Q67.36 91.79 67.40 91.79Q70.00 91.79 73.20 91.68Q76.40 91.57 80.17 91.57Q84.00 91.57 87.47 91.68Q89.77 91.75 91.76 91.78Q91.77 92.20 91.77 92.63Q91.77 92.91 92.61 92.91Q93.44 92.91 93.44 92.63Q93.44 92.22 93.44 91.79L93.45 91.79Q93.46 91.79 93.47 91.79Q93.59 91.79 93.72 91.79Q94.0 91.79 94.0 91.12Q94.0 91.10 94.00 91.08Q94.0 91.07 94.0 91.05Q94.0 90.31 93.45 90.31ZM47.34 70.11 38.54 52.20H57.69L60.31 57.64L54.87 70.11ZM74.53 25.02 65.50 45.74 52.93 19.81Q64.88 20.06 73.35 24.39Q73.95 24.70 74.53 25.02ZM91.56 55.43Q91.56 64.54 88.90 67.33Q87.09 69.22 83.93 69.82L82.15 31.41Q82.14 31.05 82.14 30.71Q84.96 33.53 86.95 36.99Q91.56 45.00 91.56 55.43ZM18.58 70.11 19.32 34.11 29.96 55.96 23.84 70.11ZM45.50 20.07 34.84 44.69 26.56 27.84Q26.07 26.86 25.65 26.07Q27.56 24.99 29.64 24.07Q36.92 20.88 45.50 20.07ZM56.32 49.36H37.14L36.59 48.24L45.66 27.24ZM16.52 33.25 15.77 70.00Q11.37 69.47 10.02 66.56Q8.38 63.01 8.38 54.67Q8.38 43.92 14.14 36.14Q15.26 34.63 16.52 33.25ZM74.94 65.22 67.02 48.88 73.58 33.64ZM27.13 70.11 31.70 59.53 36.86 70.11ZM9.86 89.92Q8.97 90.15 8.00 90.24Q8.14 87.03 8.72 85.20Q9.49 82.79 11.51 81.97Q12.96 81.38 15.45 81.21Q15.02 85.38 13.19 87.64Q11.90 89.23 9.86 89.92ZM57.88 70.11 61.86 60.87 66.31 70.11ZM84.45 81.22Q86.84 81.40 88.28 81.97Q90.37 82.80 91.07 85.29Q91.58 87.09 91.72 90.13Q90.29 89.82 88.99 89.00Q86.91 87.68 84.72 84.29Q84.67 84.22 84.62 84.15Q84.56 83.49 84.52 82.75ZM18.78 81.15Q18.63 81.42 18.48 81.69Q18.46 81.42 18.44 81.15Z"></path></svg>
     <article id="testo" lang="en-GB"></article>
     <div id="fondo"></div>
   </main>
@@ -186,6 +200,7 @@
 <div class="avviso" id="avviso" role="status" hidden></div>
 
 <script src="deposito.js"></script>
+<script src="caratteri.js"></script>
 <script src="aspetto.js"></script>
 <script src="scaffale.js"></script>
 <script src="impostazioni.js"></script>

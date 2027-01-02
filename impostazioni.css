@@ -22,6 +22,37 @@ body.v-impostazioni { color: #F1E6D0; }
 .scelta.larga { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .scelta.larga .quanti { margin: 0; font: 600 13px/1.2 var(--sans); color: inherit; opacity: 0.75; }
 
+/* un aspetto per tutti o uno per universo */
+.scelte.colonna .scelta .nome { display: block; }
+#imp-ambito .scelta { font: 600 14.5px/1.25 var(--sans); }
+.universi-imp .scelta { flex: 1 1 auto; white-space: nowrap; }
+.imp h2 .per-chi { display: block; margin-top: 1px; font: 600 13.5px/19px var(--sans); color: var(--accento); }
+
+/* ------------------------------------------------------------ i caratteri: quello in uso, e l'elenco che si apre */
+.menu-caratteri { margin-top: 8px; }
+.imp .menu-caratteri { margin-top: 18px; }
+.apri-elenco {
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 6px 14px 6px 12px;
+  border: 1px solid var(--filo); border-radius: 3px; background: none; color: var(--inchiostro); cursor: pointer; text-align: left;
+}
+.apri-elenco .k { flex: none; font: 600 13px/1.2 var(--sans); color: var(--inchiostro2); }
+.apri-elenco .nome { flex: 1; min-width: 0; text-align: right; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 0; }
+.apri-elenco i { flex: none; width: 7px; height: 7px; margin: -4px 2px 0 2px; border-right: 2px solid var(--inchiostro2); border-bottom: 2px solid var(--inchiostro2); transform: rotate(45deg); }
+.apri-elenco[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.apri-elenco[aria-expanded="true"] i { margin-top: 4px; transform: rotate(225deg); }
+.elenco { max-height: 330px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--filo); border-top: 0; border-radius: 0 0 3px 3px; }
+.pannello-corpo .elenco { max-height: min(300px, 36vh); }
+/* nel libro, mentre l'elenco è aperto il resto del pannello si fa da parte: sotto si vede la pagina che cambia */
+.pannello-corpo:has(.apri-elenco[aria-expanded="true"]) > :not(:has(.apri-elenco[aria-expanded="true"])) { display: none; }
+.pannello-corpo:has(.apri-elenco[aria-expanded="true"]) > .menu-caratteri { margin-top: 0; }
+.elenco .gruppo { padding: 15px 14px 5px; font: 600 11.5px/16px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accento); }
+.elenco .carattere {
+  display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 7px 14px; border: 0; border-top: 1px solid var(--filo-l);
+  background: none; color: var(--inchiostro); text-align: left; line-height: 1.35; cursor: pointer;
+}
+.elenco .gruppo + .carattere, .elenco .carattere:first-child { border-top: 0; }
+.elenco .carattere[aria-pressed="true"] { background: var(--tasto); color: var(--tasto-testo); }
+
 /* ------------------------------------------------------------ campioni di colore */
 .campioni { display: flex; flex-wrap: wrap; gap: 4px 2px; }
 .campione {
@@ -59,7 +90,7 @@ body.v-impostazioni { color: #F1E6D0; }
   margin-top: 20px; padding: 18px 18px 20px; border: 1px solid var(--filo-m); border-radius: 2px;
   font-family: var(--serif); font-size: calc(var(--corpo) * var(--scala)); line-height: var(--interlinea);
 }
-.saggio .numero { margin-bottom: 0.7em; }
+.saggio .titolo { margin: 4px 0 0.8em; text-align: center; font-family: var(--titoli); font-size: calc(1.53em * var(--scala-titoli)); line-height: 1.17; text-wrap: balance; }
 .imp .scheda .saggio p { margin: 0; font: inherit; text-indent: 1.3em; text-align: var(--allinea); hyphens: auto; -webkit-hyphens: auto; }
 .imp .scheda .saggio p.primo { text-indent: 0; }
 .da-capo {

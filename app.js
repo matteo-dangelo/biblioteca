@@ -2,8 +2,8 @@
 
    Una sola pagina. Ogni passaggio (scaffale -> saga -> libro) mette una voce nella cronologia
    del browser, così il tasto "indietro" del telefono torna di un passo e non esce dall'app.
-   L'indirizzo dice dove si è: nulla per lo scaffale, #saga/<id>, #libro/<id> (la scheda), #leggi/<id>, #impostazioni.
-   La scheda di un libro si disegna nello stesso riquadro della saga.
+   L'indirizzo dice dove si è: nulla per lo scaffale, #saga/<id>, #libro/<id> (la scheda), #leggi/<id>, #impostazioni, #archivio.
+   La scheda di un libro si disegna nello stesso riquadro della saga, l'archivio in quello dello scaffale.
    Dove la cronologia non si può usare (certe anteprime), l'app tiene il conto da sé. */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
       qui.searchParams.delete('v');
       var dove = '';
       try { dove = window.sessionStorage.getItem('biblioteca.dove') || ''; } catch (e1) { dove = ''; }
-      if (!/^#((saga|libro|leggi)\/[a-z0-9-]+|impostazioni)$/.test(dove)) dove = '';
+      if (!/^#((saga|libro|leggi)\/[a-z0-9-]+|impostazioni|archivio)$/.test(dove)) dove = '';
       window.history.replaceState(null, '', qui.pathname + qui.search + (qui.hash || dove));
     }
   } catch (e) { /* l'indirizzo resta com'è: non cambia niente */ }
@@ -36,16 +36,16 @@
     if (s.vista === 'saga') return '#saga/' + s.id;
     if (s.vista === 'libro') return '#libro/' + s.id;
     if (s.vista === 'lettura') return '#leggi/' + s.id;
-    if (s.vista === 'impostazioni') return '#impostazioni';
+    if (s.vista === 'impostazioni' || s.vista === 'archivio') return '#' + s.vista;
     return window.location.pathname + window.location.search;
   }
   function daIndirizzo() {
-    if (window.location.hash === '#impostazioni') return { vista: 'impostazioni', id: '' };
+    if (window.location.hash === '#impostazioni' || window.location.hash === '#archivio') return { vista: window.location.hash.slice(1), id: '' };
     var m = /^#(saga|libro|leggi)\/([a-z0-9-]+)$/.exec(window.location.hash);
     return m ? { vista: m[1] === 'leggi' ? 'lettura' : m[1], id: m[2] } : { vista: 'scaffale', id: '' };
   }
   function valida(s) {
-    if (s.vista === 'impostazioni') return s;
+    if (s.vista === 'impostazioni' || s.vista === 'archivio') return s;
     if (s.vista === 'saga' && window.Scaffale.haSaga(s.id)) return s;
     if (s.vista === 'lettura' && window.Scaffale.haLibro(s.id)) return s;
     if (s.vista === 'libro' && window.Scaffale.haLibro(s.id)) {
@@ -76,7 +76,7 @@
     try { window.sessionStorage.setItem('biblioteca.dove', s.vista === 'scaffale' ? '' : indirizzo(s)); } catch (e) { /* non importa */ }
     clearTimeout(dopoAvviso); $('avviso').hidden = true;      // un avviso non segue da una vista all'altra
     if (daDire) { avvisa(daDire); daDire = ''; }              // salvo quello che spiega perché si è tornati indietro
-    var riquadro = s.vista === 'libro' ? 'saga' : s.vista;
+    var riquadro = s.vista === 'libro' ? 'saga' : s.vista === 'archivio' ? 'scaffale' : s.vista;
     VISTE.forEach(function (v) { $('vista-' + v).hidden = v !== riquadro; });
     document.body.className = 'v-' + riquadro;
     document.documentElement.classList.toggle('in-lettura', s.vista === 'lettura');
@@ -85,9 +85,9 @@
       document.title = 'Settings \u00b7 Biblioteca MDA';
       window.Impostazioni.mostra();
       window.scrollTo(0, quote[chiave(s)] || 0);
-    } else if (s.vista === 'scaffale') {
-      document.title = 'Biblioteca MDA';
-      window.Scaffale.mostra();
+    } else if (s.vista === 'scaffale' || s.vista === 'archivio') {
+      document.title = s.vista === 'archivio' ? 'Archive \u00b7 Biblioteca MDA' : 'Biblioteca MDA';
+      window.Scaffale.mostra(s.vista === 'archivio');
       window.scrollTo(0, quote[chiave(s)] || 0);
     } else if (s.vista === 'saga') {
       document.title = window.Scaffale.mostraSaga(s.id) + ' \u00b7 Biblioteca MDA';
@@ -130,6 +130,7 @@
     var su = null;
     if (stato && stato.vista === 'lettura') su = window.Scaffale.schedaDelLibro(stato.id);
     else if (stato && stato.vista === 'libro') su = { vista: 'saga', id: window.Scaffale.sagaDelLibro(stato.id) };
+    else if (stato && stato.vista === 'saga' && window.Scaffale.inArchivio(stato.id)) { vai({ vista: 'archivio' }, true); return; }
     vai(su && su.id ? su : { vista: 'scaffale' }, true);
   }
 
@@ -149,12 +150,14 @@
 
   $('saga-indietro').addEventListener('click', indietro);
   $('impostazioni-indietro').addEventListener('click', indietro);
+  $('archivio-indietro').addEventListener('click', indietro);
+  $('apri-archivio').addEventListener('click', function () { vai({ vista: 'archivio' }); });
   $('apri-impostazioni').addEventListener('click', function () { vai({ vista: 'impostazioni' }); });
 
   function ridisegna() {
     if (!stato) return;
     var y = window.scrollY;
-    if (stato.vista === 'scaffale') window.Scaffale.mostra();
+    if (stato.vista === 'scaffale' || stato.vista === 'archivio') window.Scaffale.mostra(stato.vista === 'archivio');
     else if (stato.vista === 'saga') window.Scaffale.mostraSaga(stato.id);
     else if (stato.vista === 'libro') window.Scaffale.mostraLibro(stato.id);
     else return;
@@ -201,9 +204,25 @@
         : 'All ' + (totale - 1) + ' books are on this device.';
     }).then(function (r) {
       if (!r) riga.textContent = '';
+      tieniCaratteri();
     }, function () {
       riga.textContent = 'Some books are not on this device yet. They will be saved the next time the library opens online.';
     });
+  }
+
+  // Anche i caratteri dei libri, dopo i libri: così si possono scegliere tutti anche senza rete. Stanno in una scorta loro, che gli
+  // aggiornamenti dell'app non toccano (sw.js la legge per prima).
+  function tieniCaratteri() {
+    if (!window.caches || !window.fetch) return;
+    Promise.all([window.caches.open('biblioteca-caratteri'), fetch('caratteri.css').then(function (r) { return r.ok ? r.text() : ''; })]).then(function (r) {
+      var file = r[1].match(/caratteri-libro\/[a-z0-9-]+\.woff2/g) || [], c = r[0];
+      var prossimo = function () {
+        var f = file.shift();
+        if (!f) return Promise.resolve();
+        return c.match(f).then(function (gia) { return gia ? null : c.add(f); }).then(prossimo);
+      };
+      return Promise.all([prossimo(), prossimo()]);
+    }).catch(function () { /* la prossima volta */ });
   }
 
   function parti() {

@@ -43,29 +43,53 @@ body.barra-via .nastro { top: -6px; }
   font-family: var(--serif); font-size: calc(1em * var(--scala)); line-height: var(--interlinea);
   font-kerning: normal; font-variant-ligatures: common-ligatures; text-rendering: optimizeLegibility;
 }
-/* L'apertura: le pagine del PDF che vengono prima del testo, a partire dalla copertina. Sono fogli veri, uno sotto
-   l'altro, larghi quanto la colonna e un po' dei suoi margini; non seguono la grandezza scelta per il testo. */
-.apertura { padding-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.apertura + .capitolo { margin-top: 2.4em; }
-.foglio {
-  position: relative; box-sizing: border-box; flex: none; margin: 0; padding: 0; overflow: hidden;
-  width: min(100% + var(--margine), 470px); max-width: none;
-  background: #F4EFE3; border-radius: 2px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.28), 0 6px 16px rgba(0,0,0,0.2);
+/* L'apertura: la copertina, poi ex libris, frontespizio e indice. La copertina è un'immagine con la sua ombra, appoggiata sulla
+   pagina; le altre stanno sulla carta del libro, scritte come i capitoli: cambiano con la carta, i caratteri e la grandezza. */
+.apertura { padding-top: 22px; display: flex; flex-direction: column; align-items: center; }
+.foglio { position: relative; box-sizing: border-box; flex: none; width: 100%; margin: 0; padding: 0; }
+.foglio.copertina {
+  width: min(100% + var(--margine), 470px); max-width: none; overflow: hidden;
+  border-radius: 2px 5px 5px 2px; box-shadow: 0 2px 3px rgba(0,0,0,0.4), 0 10px 24px rgba(0,0,0,0.34);
 }
-.foglio.copertina { border-radius: 2px 5px 5px 2px; box-shadow: 0 2px 3px rgba(0,0,0,0.4), 0 10px 24px rgba(0,0,0,0.34); }
 .foglio img {
   display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .foglio .pag { position: absolute; top: 0; left: 0; width: 0; height: 0; }
-html[data-modo="scuro"] .foglio:not(.copertina) img { filter: brightness(0.84); }   /* di notte i fogli chiari non abbagliano */
+.ex-libris, .frontespizio {
+  min-height: min(66vh, 34em); padding: 2.6em 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.ex-libris .numero { font-style: italic; font-size: 1.3em; }
+.ex-libris .fregio { margin: 0.9em 0 1.7em; }
+.sigla-mda { display: block; width: 7.2em; max-width: 46%; height: auto; color: var(--ottone); }
+.frontespizio h1 {
+  margin: 0; max-width: 100%; font-family: var(--titoli); font-weight: 500; font-size: calc(2.5em * var(--scala-titoli)); line-height: 1.14;
+  text-wrap: balance; overflow-wrap: break-word; font-synthesis-weight: none;
+}
+.frontespizio .fregio { margin: 1.25em 0 1.1em; }
+.frontespizio .sottotitolo { font-style: italic; font-size: 1.2em; line-height: 1.3; color: var(--rosso); text-wrap: balance; }
+.indice-libro { padding-top: 30px; }
+.indice-libro.seguito { padding-top: 0; }
+.indice-libro .fregio { margin-bottom: 1.5em; }
+.indice-libro .parte { margin: 1.5em 0 0.5em; text-align: center; font-family: var(--titoli); font-size: calc(1.05em * var(--scala-titoli)); line-height: 1.25; text-wrap: balance; }
+.riga-indice {
+  display: flex; align-items: baseline; width: 100%; box-sizing: border-box; margin: 0; padding: 0.34em 0; border: 0; background: none;
+  font: inherit; line-height: 1.3; color: inherit; text-align: left; cursor: pointer;
+}
+.riga-indice .n { flex: none; min-width: 2.9em; padding-right: 0.7em; box-sizing: border-box; font-weight: 600; font-size: 0.82em; color: var(--rosso); }
+.riga-indice .t { min-width: 0; }
+.riga-indice i { flex: 1; min-width: 1.2em; margin: 0 0.5em; border-bottom: 2px dotted var(--filo-m); transform: translateY(-0.22em); }
+.riga-indice .p { flex: none; font-size: 0.9em; font-variant-numeric: tabular-nums; color: var(--inchiostro2); }
+.riga-indice:active { background: var(--tocco); }
+@media (hover: hover) { .riga-indice:hover .t { color: var(--rosso); } }
+.apertura + .capitolo { margin-top: 3.2em; }
 .capitolo { padding-top: 30px; }
 .capitolo + .capitolo { margin-top: 3.2em; }
 .testata { margin-bottom: 1.26em; }
-.testata .parte { margin: 0 0 2em; text-align: center; font-weight: 500; font-size: 1.2em; line-height: 1.25; font-variant-caps: small-caps; letter-spacing: 0.04em; text-wrap: balance; }
+.testata .parte { margin: 0 0 2em; text-align: center; font-family: var(--titoli); font-weight: 500; font-size: calc(1.2em * var(--scala-titoli)); line-height: 1.25; font-variant-caps: small-caps; letter-spacing: 0.04em; text-wrap: balance; }
 .numero { text-align: center; font-weight: 600; font-size: 1.05em; line-height: 1.2; color: var(--rosso); }
-.testata h2 { margin: 4px 0 10px; text-align: center; font-weight: 500; font-size: 1.53em; line-height: 1.17; text-wrap: balance; overflow-wrap: break-word; }
+.testata h2, .indice-libro h2 { margin: 4px 0 10px; text-align: center; font-family: var(--titoli); font-synthesis-weight: none; font-weight: 500; font-size: calc(1.53em * var(--scala-titoli)); line-height: 1.17; text-wrap: balance; overflow-wrap: break-word; }
 .fregio { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .fregio i { width: 34px; height: 1px; background: var(--ottone); }
 .fregio b { width: 6px; height: 6px; transform: rotate(45deg); background: var(--ottone); }

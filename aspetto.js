@@ -1,9 +1,14 @@
-/* Biblioteca MDA, l'aspetto: tema, sfondo, carta, accento, carattere, righe.
+/* Biblioteca MDA, l'aspetto: tema, sfondo, carta, accento, caratteri, righe.
 
    Ogni scelta è un pezzo a sé e resta nella memoria del dispositivo (biblioteca.aspetto). I temi pronti
    sono combinazioni di pezzi: sceglierne uno li imposta tutti insieme, poi ognuno si può cambiare.
    Qui le scelte si leggono, si scrivono su <html> (attributi e variabili: i colori stanno in temi.css)
    e si offrono a chi disegna i comandi: la pagina delle impostazioni e il pannello «Aa» del libro.
+
+   L'aspetto può essere uno per tutta la biblioteca o uno per universo («separa»). Le scelte comuni stanno in
+   «comune», quelle di ogni universo in «per» (chiave: la sigla); «stato» è quello che vale adesso, per
+   l'universo che si sta guardando. Un universo senza scelte sue prende quelle comuni.
+   I caratteri vengono da caratteri.js (scritto da strumenti/caratteri.py).
 
    Lo stesso lavoro di applica() lo fa, in piccolo, lo script in cima a index.html, perché l'aspetto
    sia quello giusto dal primo disegno: se cambia uno, cambia l'altro. */
@@ -15,13 +20,12 @@
   var CHIAVE = 'biblioteca.aspetto', CHIAVE_CORPO = 'biblioteca.corpo';
 
   // scala: l'altezza della x cambia da un carattere all'altro; così alla stessa grandezza si leggono uguali
-  var CARATTERI = [
-    { id: 'garamond', nome: 'EB Garamond', pila: "'EB Garamond', Georgia, 'Times New Roman', serif", scala: 1 },
-    { id: 'literata', nome: 'Literata', pila: "'Literata', Georgia, 'Times New Roman', serif", scala: 0.87 },
-    { id: 'source', nome: 'Source Serif', pila: "'Source Serif 4', Georgia, 'Times New Roman', serif", scala: 0.9 },
-    { id: 'lora', nome: 'Lora', pila: "'Lora', Georgia, 'Times New Roman', serif", scala: 0.89 },
-    { id: 'atkinson', nome: 'Atkinson Hyperlegible', pila: "'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", scala: 0.87 }
-  ];
+  var CARATTERI = window.Caratteri.testo;
+  // i titoli dei capitoli: come il testo, quello dell'universo (temi.css), uno dei caratteri da titolo o uno qualunque dei libri
+  var TITOLI = [
+    { id: 'testo', nome: 'Same as the text', gruppo: '', pila: 'inherit', scala: 0 },
+    { id: 'universo', nome: 'By universe', gruppo: '', pila: 'var(--titoli-universo)', scala: 0 }
+  ].concat(window.Caratteri.titoli, CARATTERI);
   var TRE = 'conic-gradient(from 210deg, ';
   var VOCI = {
     modo: [{ id: 'chiaro', nome: 'Light' }, { id: 'scuro', nome: 'Dark' }, { id: 'auto', nome: 'Auto' }],
@@ -60,6 +64,7 @@
       { id: 'ardesia', nome: 'Slate', c: '#2F3A45' }
     ],
     carattere: CARATTERI,
+    titoli: TITOLI,
     interlinea: [{ id: 'stretta', nome: 'Tight', v: 1.4 }, { id: 'normale', nome: 'Normal', v: 1.55 }, { id: 'larga', nome: 'Loose', v: 1.75 }],
     allinea: [{ id: 'sinistra', nome: 'Left' }, { id: 'giustificato', nome: 'Justified' }]
   };
@@ -88,23 +93,32 @@
       campione: [['#11171D', '#F4F1EA', '#1B1F24', '#8E1B1B'], ['#0A1F18', '#E9E9E5', '#1A1E1D', '#1F5138'], ['#0E2747', '#EEE8D2', '#121C2B', '#1E4E8C']] }
   ];
   var PARTENZA = { sfondo: 'legno', modo: 'chiaro', cartaChiara: 'pergamena', cartaScura: 'notte', accento: 'universo',
-                   carattere: 'garamond', interlinea: 'normale', allinea: 'sinistra', universo: '', sigla: '' };
+                   carattere: 'garamond', titoli: 'testo', interlinea: 'normale', allinea: 'sinistra' };
 
   function voce(chiave, id) {
     var t = null;
     VOCI[chiave].forEach(function (v) { if (v.id === id) t = v; });
     return t;
   }
-  function leggi() {
-    var s = {}, salvato = null, k;
-    try { salvato = JSON.parse(memoria.leggi(CHIAVE)); } catch (e) { salvato = null; }
-    for (k in PARTENZA) {
-      s[k] = PARTENZA[k];
-      if (salvato && typeof salvato[k] === 'string' && (!VOCI[k] || voce(k, salvato[k]))) s[k] = salvato[k];
-    }
+  function valide(da) {                 // le scelte salvate che esistono ancora; le altre tornano quelle di partenza
+    var s = {}, k;
+    for (k in PARTENZA) s[k] = da && typeof da[k] === 'string' && voce(k, da[k]) ? da[k] : PARTENZA[k];
+    if (da && da.corpo >= CORPO_MIN && da.corpo <= CORPO_MAX) s.corpo = +da.corpo;      // la grandezza, solo negli aspetti di un universo
     return s;
   }
-  var stato = leggi();
+  var CORPO_MIN = 14, CORPO_MAX = 46;
+  var salvato = null;
+  try { salvato = JSON.parse(memoria.leggi(CHIAVE)); } catch (e) { salvato = null; }
+  salvato = salvato && typeof salvato === 'object' ? salvato : {};
+  var comune = valide(salvato), per = {}, separa = salvato.separa === true;
+  if (salvato.per && typeof salvato.per === 'object') Object.keys(salvato.per).forEach(function (u) { if (/^[a-z]{1,3}$/.test(u)) per[u] = valide(salvato.per[u]); });
+  var predefinito = typeof salvato.universo === 'string' ? salvato.universo : '';     // l'universo con cui si apre la biblioteca
+  var sigla = typeof salvato.sigla === 'string' ? salvato.sigla : '';                  // e la sua sigla
+  function qui() { return radice.dataset.u || sigla; }                                 // l'universo che si sta guardando
+  function suo() { return separa && per[qui()] ? per[qui()] : null; }
+  var stato = {};
+  function componi() { var da = suo() || comune, k; for (k in PARTENZA) stato[k] = da[k]; }
+  componi();
   var sistema = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function scuro() { return stato.modo === 'scuro' || (stato.modo === 'auto' && !!sistema && sistema.matches); }
 
@@ -121,35 +135,79 @@
     radice.dataset.carta = notte ? stato.cartaScura : stato.cartaChiara;
     radice.dataset.accento = stato.accento;
     radice.dataset.allinea = stato.allinea;
-    if (!radice.dataset.u && stato.sigla) radice.dataset.u = stato.sigla;
+    radice.dataset.titoli = stato.titoli;
+    if (!radice.dataset.u && sigla) radice.dataset.u = sigla;
     radice.classList.toggle('piatto', stato.sfondo !== 'legno');
     radice.style.setProperty('--serif', car.pila);
     radice.style.setProperty('--scala', car.scala);
     radice.style.setProperty('--interlinea', righe.v);
+    var tit = titoliDi(stato);
+    radice.style.setProperty('--titoli', tit.pila);
+    radice.style.setProperty('--scala-titoli', tit.scala);
     tinta();
   }
+  // il carattere dei titoli e la sua misura: quanto va corretto rispetto al testo che ha intorno
+  function titoliDi(s) {
+    var t = voce('titoli', s.titoli), car = voce('carattere', s.carattere);
+    return { pila: t.id === 'testo' ? 'var(--serif)' : t.pila, scala: t.scala ? Math.round(t.scala / car.scala * 100) / 100 : 1 };
+  }
+  function daScrivere(s) {             // con in più quello che serve allo script in cima alla pagina, che l'elenco dei caratteri non ce l'ha
+    var o = {}, k, car = voce('carattere', s.carattere), tit = titoliDi(s);
+    for (k in s) o[k] = s[k];
+    o.pila = car.pila; o.scala = car.scala; o.righe = voce('interlinea', s.interlinea).v; o.pilaTitoli = tit.pila; o.scalaTitoli = tit.scala;
+    return o;
+  }
   function salva() {
-    var car = voce('carattere', stato.carattere), s = {}, k;
-    for (k in stato) s[k] = stato[k];
-    s.pila = car.pila; s.scala = car.scala; s.righe = voce('interlinea', stato.interlinea).v;   // per lo script in cima alla pagina
+    var s = daScrivere(comune);
+    s.universo = predefinito; s.sigla = sigla; s.separa = separa; s.per = {};
+    Object.keys(per).forEach(function (u) { s.per[u] = daScrivere(per[u]); });
     memoria.scrivi(CHIAVE, JSON.stringify(s));
   }
 
   // Chi ha qualcosa da tenere fermo mentre l'aspetto cambia (il punto del libro) si fa avvisare prima e dopo.
   var prima = [], dopo = [];
+  function attorno(f) {                 // f cambia l'aspetto: chi sta intorno lo sa prima e dopo
+    prima.forEach(function (g) { g(); });
+    f(); componi(); applica(); mettiCorpo(corpo(), false);
+    dopo.forEach(function (g) { g(); });
+  }
+  function copia(s) { var o = {}, k; for (k in s) o[k] = s[k]; return o; }
+  function dove() {                     // dove si scrive una scelta: nell'aspetto dell'universo che si guarda o in quello comune
+    if (!separa || !qui()) return comune;
+    if (!per[qui()]) per[qui()] = copia(comune);
+    return per[qui()];
+  }
   function cambia(nuove) {
-    var k, mosso = false;
-    for (k in nuove) if (Object.prototype.hasOwnProperty.call(PARTENZA, k) && stato[k] !== nuove[k] && (!VOCI[k] || voce(k, nuove[k]))) mosso = true;
+    var buone = {}, k, mosso = false;
+    for (k in nuove) if (Object.prototype.hasOwnProperty.call(PARTENZA, k) && voce(k, nuove[k])) { buone[k] = nuove[k]; if (stato[k] !== nuove[k]) mosso = true; }
     if (!mosso) return;
-    prima.forEach(function (f) { f(); });
-    for (k in nuove) if (Object.prototype.hasOwnProperty.call(PARTENZA, k) && (!VOCI[k] || voce(k, nuove[k]))) stato[k] = nuove[k];
-    applica(); salva();
-    dopo.forEach(function (f) { f(); });
+    attorno(function () { var d = dove(), j; for (j in buone) d[j] = buone[j]; });
+    salva();
+  }
+  // Un aspetto solo o uno per universo. Il passaggio non cambia niente di quello che si sta guardando: quando si separa,
+  // questo universo parte dall'aspetto comune; quando si riunisce, il suo diventa quello di tutti. Gli aspetti degli altri
+  // universi restano da parte: a separare di nuovo si ritrovano.
+  function mettiSepara(si) {
+    si = !!si;
+    if (si === separa) return;
+    var px = corpo(), u = qui();
+    attorno(function () {
+      if (si) {
+        separa = true;
+        if (u) { per[u] = copia(comune); per[u].corpo = px; }
+      } else {
+        var mio = suo();
+        if (mio) { comune = copia(mio); delete comune.corpo; }
+        separa = false;
+        memoria.scrivi(CHIAVE_CORPO, String(px));
+      }
+    });
+    salva();
   }
   if (sistema) {
     var seguiSistema = function () {
       if (stato.modo !== 'auto') return;
-      prima.forEach(function (f) { f(); }); applica(); dopo.forEach(function (f) { f(); });
+      attorno(function () { /* cambia solo chiaro o scuro */ });
     };
     if (sistema.addEventListener) sistema.addEventListener('change', seguiSistema); else if (sistema.addListener) sistema.addListener(seguiSistema);
   }
@@ -165,20 +223,22 @@
   }
 
   // ------------------------------------------------------------ grandezza del testo (la stessa del libro: lettura.js)
-  var CORPO_MIN = 14, CORPO_MAX = 46;
   function corpo() {
-    var salvato = parseFloat(memoria.leggi(CHIAVE_CORPO));
-    return salvato >= CORPO_MIN && salvato <= CORPO_MAX ? salvato : (window.innerWidth >= 900 ? 21 : 19);
+    var mio = suo(), px = mio && mio.corpo ? mio.corpo : parseFloat(memoria.leggi(CHIAVE_CORPO));
+    return px >= CORPO_MIN && px <= CORPO_MAX ? px : (window.innerWidth >= 900 ? 21 : 19);
   }
   function mettiCorpo(px, ricorda) {
     px = Math.max(CORPO_MIN, Math.min(CORPO_MAX, px));
     radice.style.setProperty('--corpo', px + 'px');
-    if (ricorda) memoria.scrivi(CHIAVE_CORPO, String(px));
+    if (ricorda) {
+      if (separa && qui()) { dove().corpo = px; salva(); }
+      else memoria.scrivi(CHIAVE_CORPO, String(px));
+    }
     return px;
   }
 
   // ------------------------------------------------------------ i comandi: un gruppo di bottoni per ogni pezzo
-  // chiave: modo, sfondo, carta (quella del modo in uso), accento, carattere, interlinea, allinea.
+  // chiave: modo, sfondo, carta (quella del modo in uso), accento, interlinea, allinea. I caratteri hanno un elenco loro (elenco).
   // Restituisce la funzione che lo ridisegna; ogni gruppo si ridisegna da sé quando l'aspetto cambia.
   var gruppi = [];
   function gruppo(chiave, dove) {
@@ -201,11 +261,86 @@
           b.appendChild(tondo);
         }
         nome.className = 'nome'; nome.textContent = v.nome;
-        if (chiave === 'carattere') nome.style.fontFamily = v.pila;
         b.appendChild(nome);
         b.addEventListener('click', function () { var p = {}; p[k] = v.id; cambia(p); });
         dove.appendChild(b);
         if (fuoco === v.id) { try { b.focus({ preventScroll: true }); } catch (e) { /* niente */ } }
+      });
+      return true;
+    }
+    disegna();
+    gruppi.push(disegna);
+    return disegna;
+  }
+  // I caratteri sono tanti: si vede quello in uso, scritto con sé stesso; toccandolo si apre l'elenco, diviso in gruppi, ognuno col
+  // suo carattere. L'elenco resta aperto dopo la scelta, così si provano uno dopo l'altro guardando la pagina.
+  // Le voci si disegnano la prima volta che si apre: prima nessun carattere viene scaricato.
+  function elenco(chiave, dove, titolo) {
+    var fatto = false, aperto = false, piena = false, voci = [];
+    var b = document.createElement('button'), lista = document.createElement('div');
+    var k = document.createElement('span'), nome = document.createElement('span'), punta = document.createElement('i');
+    b.type = 'button'; b.className = 'apri-elenco'; b.setAttribute('aria-expanded', 'false');
+    k.className = 'k'; k.textContent = titolo; nome.className = 'nome'; punta.setAttribute('aria-hidden', 'true');
+    b.appendChild(k); b.appendChild(nome); b.appendChild(punta);
+    lista.className = 'elenco'; lista.hidden = true; lista.setAttribute('role', 'group'); lista.setAttribute('aria-label', titolo);
+    dove.textContent = ''; dove.appendChild(b); dove.appendChild(lista);
+    function riempi() {
+      piena = true;
+      var ultimo = '';
+      VOCI[chiave].forEach(function (v) {
+        if (v.gruppo && v.gruppo !== ultimo) { var h = document.createElement('div'); h.className = 'gruppo'; h.textContent = v.gruppo; lista.appendChild(h); ultimo = v.gruppo; }
+        var c = document.createElement('button');
+        c.type = 'button'; c.dataset.v = v.id; c.className = 'carattere';
+        c.textContent = v.nome;
+        veste(c, v);
+        c.addEventListener('click', function () { var p = {}; p[chiave] = v.id; cambia(p); });
+        lista.appendChild(c); voci.push(c);
+      });
+    }
+    function veste(e, v) {             // ogni nome col suo carattere, tutti alti uguale
+      e.style.fontFamily = v.id === 'testo' ? 'var(--serif)' : v.pila;
+      e.style.fontSize = Math.round(20 * (v.scala || (v.id === 'testo' ? voce('carattere', stato.carattere).scala : 0.9)) * 10) / 10 + 'px';
+    }
+    function disegna() {
+      if (fatto && !dove.isConnected) return false;
+      fatto = true;
+      var v = voce(chiave, stato[chiave]);
+      nome.textContent = v.nome; veste(nome, v);
+      voci.forEach(function (c) {
+        c.setAttribute('aria-pressed', String(c.dataset.v === stato[chiave]));
+        if (c.dataset.v === 'testo') veste(c, voce(chiave, 'testo'));
+      });
+      return true;
+    }
+    b.addEventListener('click', function () {
+      aperto = !aperto;
+      if (aperto && !piena) riempi();
+      lista.hidden = !aperto; b.setAttribute('aria-expanded', String(aperto));
+      disegna();
+      if (aperto) {
+        var c = lista.querySelector('[aria-pressed="true"]');
+        if (c) lista.scrollTop = c.offsetTop - lista.offsetTop - (lista.clientHeight - c.offsetHeight) / 2;
+      }
+    });
+    disegna();
+    gruppi.push(disegna);
+    return disegna;
+  }
+
+  // Per chi vale quello che si sceglie: tutti gli universi o solo quello che si guarda. nome(): come si chiama l'universo di adesso.
+  function ambito(dove, nome) {
+    var fatto = false;
+    function disegna() {
+      if (fatto && !dove.isConnected) return false;
+      fatto = true;
+      dove.textContent = '';
+      [{ si: false, t: 'All universes' }, { si: true, t: 'Only ' + (nome() || 'this universe') }].forEach(function (x) {
+        var b = document.createElement('button'), n = document.createElement('span');
+        b.type = 'button'; b.className = 'scelta'; b.dataset.v = x.si ? 'uno' : 'tutti';
+        b.setAttribute('aria-pressed', String(separa === x.si));
+        n.className = 'nome'; n.textContent = x.t; b.appendChild(n);
+        b.addEventListener('click', function () { mettiSepara(x.si); });
+        dove.appendChild(b);
       });
       return true;
     }
@@ -225,18 +360,21 @@
     cambia: cambia,
     temaAttivo: temaAttivo,
     scegliTema: function (id) { TEMI.forEach(function (t) { if (t.id === id) cambia(t.v); }); },
-    daCapo: function () {              // l'aspetto di partenza; l'universo predefinito resta quello scelto
-      var p = {}, k;
-      for (k in PARTENZA) if (k !== 'universo' && k !== 'sigla') p[k] = PARTENZA[k];
-      cambia(p);
-    },
+    daCapo: function () { cambia(PARTENZA); },       // l'aspetto di partenza; l'universo predefinito resta quello scelto
+    separa: function () { return separa; }, mettiSepara: mettiSepara,
+    elenco: elenco, ambito: ambito,
     gruppo: gruppo,
     ascolta: function (f1, f2) { if (f1) prima.push(f1); if (f2) dopo.push(f2); },
     corpo: corpo, mettiCorpo: mettiCorpo, CORPO_MIN: CORPO_MIN, CORPO_MAX: CORPO_MAX,
     // l'universo con cui si apre la biblioteca ('' = il primo) e quello che si sta guardando
-    universo: function () { return stato.universo; },
-    scegliUniverso: function (id, sigla) { cambia({ universo: id, sigla: sigla }); },
-    ricordaSigla: function (sigla) { if (stato.sigla !== sigla) { stato.sigla = sigla; salva(); } },
-    vedi: function (sigla) { if (sigla && radice.dataset.u !== sigla) { radice.dataset.u = sigla; tinta(); } }
+    universo: function () { return predefinito; },
+    scegliUniverso: function (id, sua) { predefinito = id; sigla = sua; salva(); dopo.forEach(function (f) { f(); }); },
+    ricordaSigla: function (sua) { if (sigla !== sua) { sigla = sua; salva(); } },
+    qui: qui,
+    vedi: function (sua) {              // si passa a guardare un altro universo: se ognuno ha il suo aspetto, cambia tutto
+      if (!sua || radice.dataset.u === sua) return;
+      if (!separa) { radice.dataset.u = sua; tinta(); return; }
+      attorno(function () { radice.dataset.u = sua; });
+    }
   };
 })();

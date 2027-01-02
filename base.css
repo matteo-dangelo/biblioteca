@@ -108,6 +108,9 @@
   --barra-colore: #2B180D;  /* il colore che prende la barra del telefono */
   --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
   --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --titoli: var(--serif);   /* i titoli dei capitoli (aspetto.js) */
+  --titoli-universo: var(--serif);
+  --scala-titoli: 1;        /* quanto correggerne la misura rispetto al testo */
   --insegna: var(--serif);  /* targhe e titoli della biblioteca: i temi per universo ne mettono uno loro */
 }
 

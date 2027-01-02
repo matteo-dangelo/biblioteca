@@ -7,6 +7,7 @@
      data-carta     pergamena, crema, bianca, seppia · notte, grafite, blu, nera · universo
      data-accento   universo | rosso, ottone, verde, blu, prugna, ardesia
      data-allinea   sinistra | giustificato
+     data-titoli    testo | universo | un carattere     i titoli dei capitoli (il carattere lo scrive aspetto.js)
      data-u         la sigla dell'universo che si sta guardando (a, h, f...)
      classe piatto  quando lo sfondo non è il legno
 
@@ -17,6 +18,15 @@
 .nastro, .nastrino { fill: var(--nastro); }
 html[data-allinea="giustificato"] { --allinea: justify; }
 html[data-allinea="giustificato"] #testo p { hyphens: auto; -webkit-hyphens: auto; }
+
+/* i titoli «per universo»: capitali incise, maiuscoletto da stampa antica, stampatello stretto inclinato. In ogni tema. */
+html[data-u="a"] { --titoli-universo: 'Cinzel', 'EB Garamond', Georgia, serif; }
+html[data-u="h"] { --titoli-universo: 'IM Fell English SC', 'EB Garamond', Georgia, serif; }
+html[data-u="f"] { --titoli-universo: 'Barlow Condensed', 'Hanken Grotesk', system-ui, sans-serif; }
+html[data-titoli="universo"][data-u="a"] { --scala-titoli: 0.84 !important; }
+html[data-titoli="universo"][data-u="f"] { --scala-titoli: 1.12 !important; }
+html[data-titoli="universo"][data-u="f"] :is(.testata h2, .testata .parte, .frontespizio h1, .indice-libro h2, .indice-libro .parte, .saggio .titolo),
+html[data-titoli="barlow"] :is(.testata h2, .testata .parte, .frontespizio h1, .indice-libro h2, .indice-libro .parte, .saggio .titolo) { font-style: italic; font-weight: 700; text-transform: uppercase; }
 
 /* ============================================================ 1. modo scuro: la carta diventa scura, l'inchiostro chiaro */
 html[data-modo="scuro"] {

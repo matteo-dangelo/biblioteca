@@ -3,8 +3,8 @@
    I libri non passano di qui: li scarica e li conserva la pagina (deposito.js).
    VERSIONE e GUSCIO li scrive strumenti/pubblica.py a ogni pubblicazione: se un file
    dell'app cambia, cambia la versione, e il browser prende da solo i file nuovi. */
-var VERSIONE = '515f66964cef';
-var GUSCIO = ["./", "app.js", "aspetto.js", "base.css", "caratteri/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2", "caratteri/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2", "caratteri/atkinson-hyperlegible-next-latin-wght-italic.woff2", "caratteri/atkinson-hyperlegible-next-latin-wght-normal.woff2", "caratteri/barlow-condensed-latin-700-italic.woff2", "caratteri/cinzel-latin-wght-normal.woff2", "caratteri/eb-garamond-latin-ext-wght-italic.woff2", "caratteri/eb-garamond-latin-ext-wght-normal.woff2", "caratteri/eb-garamond-latin-wght-italic.woff2", "caratteri/eb-garamond-latin-wght-normal.woff2", "caratteri/hanken-grotesk-latin-ext-wght-normal.woff2", "caratteri/hanken-grotesk-latin-wght-normal.woff2", "caratteri/literata-latin-ext-wght-italic.woff2", "caratteri/literata-latin-ext-wght-normal.woff2", "caratteri/literata-latin-wght-italic.woff2", "caratteri/literata-latin-wght-normal.woff2", "caratteri/lora-latin-ext-wght-italic.woff2", "caratteri/lora-latin-ext-wght-normal.woff2", "caratteri/lora-latin-wght-italic.woff2", "caratteri/lora-latin-wght-normal.woff2", "caratteri/source-serif-4-latin-ext-wght-italic.woff2", "caratteri/source-serif-4-latin-ext-wght-normal.woff2", "caratteri/source-serif-4-latin-wght-italic.woff2", "caratteri/source-serif-4-latin-wght-normal.woff2", "deposito.js", "disegni.css", "icone/icona-180.png", "icone/icona-192.png", "icone/icona-512.png", "icone/icona-maschera-512.png", "impostazioni.css", "impostazioni.js", "lettura.css", "lettura.js", "manifest.webmanifest", "scaffale.css", "scaffale.js", "temi.css", "texture/back.jpg", "texture/paper.jpg", "texture/plank.jpg", "texture/rail.jpg", "texture/upright.jpg"];
+var VERSIONE = 'ae883a105994';
+var GUSCIO = ["./", "app.js", "aspetto.js", "base.css", "caratteri/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2", "caratteri/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2", "caratteri/atkinson-hyperlegible-next-latin-wght-italic.woff2", "caratteri/atkinson-hyperlegible-next-latin-wght-normal.woff2", "caratteri/barlow-condensed-latin-700-italic.woff2", "caratteri/cinzel-latin-wght-normal.woff2", "caratteri/eb-garamond-latin-ext-wght-italic.woff2", "caratteri/eb-garamond-latin-ext-wght-normal.woff2", "caratteri/eb-garamond-latin-wght-italic.woff2", "caratteri/eb-garamond-latin-wght-normal.woff2", "caratteri/hanken-grotesk-latin-ext-wght-normal.woff2", "caratteri/hanken-grotesk-latin-wght-normal.woff2", "caratteri/literata-latin-ext-wght-italic.woff2", "caratteri/literata-latin-ext-wght-normal.woff2", "caratteri/literata-latin-wght-italic.woff2", "caratteri/literata-latin-wght-normal.woff2", "caratteri/lora-latin-ext-wght-italic.woff2", "caratteri/lora-latin-ext-wght-normal.woff2", "caratteri/lora-latin-wght-italic.woff2", "caratteri/lora-latin-wght-normal.woff2", "caratteri/source-serif-4-latin-ext-wght-italic.woff2", "caratteri/source-serif-4-latin-ext-wght-normal.woff2", "caratteri/source-serif-4-latin-wght-italic.woff2", "caratteri/source-serif-4-latin-wght-normal.woff2", "caratteri.css", "caratteri.js", "deposito.js", "disegni.css", "icone/icona-180.png", "icone/icona-192.png", "icone/icona-512.png", "icone/icona-maschera-512.png", "impostazioni.css", "impostazioni.js", "lettura.css", "lettura.js", "manifest.webmanifest", "scaffale.css", "scaffale.js", "temi.css", "texture/back.jpg", "texture/paper.jpg", "texture/plank.jpg", "texture/rail.jpg", "texture/upright.jpg"];
 var NOME = 'biblioteca-app-' + VERSIONE;
 
 self.addEventListener('install', function (e) {
@@ -44,11 +44,22 @@ function ricarica() {
   }).catch(function () {});
 }
 
+// I caratteri dei libri (caratteri-libro/) non fanno parte del guscio: sono tanti, e si terrebbero da capo a ogni versione.
+// Hanno una scorta loro, che resta; la riempie anche la pagina, tutta, quando ha finito con i libri (app.js).
+function carattere(r) {
+  return caches.open('biblioteca-caratteri').then(function (c) {
+    return c.match(r, { ignoreSearch: true }).then(function (t) {
+      return t || fetch(r).then(function (n) { if (n.ok) c.put(r, n.clone()).catch(function () {}); return n; });
+    });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
   var base = new URL('./', self.location).pathname;
   if (u.pathname.indexOf(base) !== 0 || u.pathname.slice(base.length).indexOf('dati/') === 0) return;
+  if (u.pathname.slice(base.length).indexOf('caratteri-libro/') === 0) { e.respondWith(carattere(r)); return; }
   e.respondWith(caches.open(NOME).then(function (c) {
     return c.match(r.mode === 'navigate' ? './' : r, { ignoreSearch: true }).then(function (t) { return t || fetch(r); });
   }));
