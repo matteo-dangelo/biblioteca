@@ -100,6 +100,45 @@
       f.appendChild(r);
     })(i);
   }
+  // La copertina riempie lo schermo quando il libro si apre: larga come la pagina, alta come quello che si vede (sul telefono tutto,
+  // perché lì la barra si nasconde; sul PC dalla barra in giù). Il disegno lo adatta copertina.js, che allunga solo il materiale vuoto.
+  // Finché non è pronto, e per un istante, si vede la tinta del materiale (lettura.css).
+  var tesa = null;                     // l'ultima fatta, { di, misura, tela }: capita di ridisegnare la stessa
+  var carta = testo.parentNode, attesaCopertina = 0;
+  function copri(f) {
+    var largo = carta.clientWidth, sotto = tattile ? 0 : $('barra').offsetHeight, alto = window.innerHeight - sotto;
+    if (!largo || alto < 120) return;
+    var misura = largo + 'x' + alto;
+    f.style.width = largo + 'px'; f.style.height = alto + 'px';
+    f.style.marginTop = sotto - parseFloat(getComputedStyle(carta).paddingTop) + 'px';
+    if (f.dataset.misura === misura) return;
+    f.dataset.misura = misura;
+    var di = fronte, im = f.querySelector('img'), metti = function (tela) {
+      var c = f.querySelector('canvas');
+      if (c && c !== tela) c.remove();
+      f.classList.toggle('ripiego', !tela);
+      if (tela) f.appendChild(tela);
+    };
+    if (tesa && tesa.di === di && tesa.misura === misura) { metti(tesa.tela); return; }
+    var fai = function () {
+      if (fronte !== di || f.dataset.misura !== misura) return;      // nel frattempo è cambiato il libro o lo schermo
+      tesa = { di: di, misura: misura, tela: window.Copertina.stendi(im, largo, alto) };
+      metti(tesa.tela);
+    };
+    (im.decode ? im.decode() : Promise.resolve()).then(function () { requestAnimationFrame(function () { setTimeout(fai, 0); }); }, function () { metti(null); });
+  }
+  function ricopri() {                 // la pagina ha cambiato misura: si aspetta che stia ferma
+    clearTimeout(attesaCopertina);
+    attesaCopertina = setTimeout(function () {
+      var f = libro && testo.querySelector('.copertina');
+      if (!f) return;
+      var prima = f.offsetHeight, giu = f.getBoundingClientRect().bottom <= 0;
+      copri(f);
+      if (giu) { window.scrollBy(0, f.offsetHeight - prima); ultimoY = window.scrollY; }       // chi sta leggendo più sotto non si muove
+      aggiornaFolio();
+    }, 120);
+  }
+  if (window.ResizeObserver) new ResizeObserver(ricopri).observe(carta, { box: 'border-box' });
   var numerato = false;                // questo libro ha i capitoli numerati
   function apertura() {
     var s = document.createElement('section'), quante = fronte.pagine.length, pagineIndice = quante - 3, i;
@@ -112,11 +151,11 @@
       var segno = document.createElement('span');                     // come nel testo: qui comincia la pagina i + 1
       segno.className = 'pag'; segno.dataset.n = i + 1; f.appendChild(segno);
       if (i === 0) {
-        f.style.aspectRatio = fronte.larga + ' / ' + fronte.alta;      // il posto c'è prima che l'immagine arrivi
         var im = document.createElement('img');
         im.alt = 'Cover'; im.decoding = 'async'; im.draggable = false;
         im.width = fronte.larga; im.height = fronte.alta; im.src = fronte.pagine[0];
         f.appendChild(im);
+        copri(f);
       } else if (i === 1) {
         f.appendChild(nuovo('div', 'numero', 'Ex libris'));
         f.appendChild(fregio());
@@ -288,6 +327,7 @@
     var r = el.getBoundingClientRect();
     if (c < 0 && !(f > 0.02)) {
       // una pagina dell'apertura: la copertina in cima a tutto, le altre subito sotto la barra
+      if (+el.dataset.b === 0 && tattile) document.body.classList.add('barra-via');      // la copertina è a tutto schermo; un tocco riporta la barra
       salta(+el.dataset.b === 0 ? 0 : window.scrollY + r.top - barraAlta() - 8);
     } else if (+el.dataset.b === -1 && !(f > 0.02)) {
       // inizio del capitolo: la sua testata subito sotto la barra
@@ -343,6 +383,10 @@
     if (!pagine || !libro) return;
     var p = paginaQui();
     if (p !== folioMostrato) { folioMostrato = p; folio.textContent = p + ' / ' + pagine.ultima; }
+    // sulla copertina niente numero e niente segnalibro: cominciano con le pagine
+    var f = primo < 0 ? testo.querySelector('.copertina') : null, fin = f ? f.getBoundingClientRect().bottom : -1;
+    document.body.classList.toggle('copertina-sotto', fin > window.innerHeight - 46);
+    document.body.classList.toggle('copertina-sopra', fin > 120);
   }
   function paginaDi(c, b, k) {         // la pagina in cui cade il carattere k del testo del capoverso
     if (!pagine) return 0;
@@ -819,7 +863,11 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') segna(); });
   window.addEventListener('pagehide', segna);
   window.addEventListener('resize', function () {
-    if (window.innerWidth === larghezza) return;       // sul telefono cambia solo l'altezza: non si tocca nulla
+    if (window.innerWidth === larghezza) {             // sul telefono spesso cambia solo l'altezza: il testo non si tocca
+      var f = libro && testo.querySelector('.copertina');
+      if (f && (!tattile || window.innerHeight > f.offsetHeight)) ricopri();      // non quando la tastiera stringe lo schermo
+      return;
+    }
     larghezza = window.innerWidth;
     if (libro && pronto && ultimaPos) vai(ultimaPos.c, ultimaPos.b, ultimaPos.f);
   });
@@ -867,7 +915,7 @@
     primo = 0; ultimo = -1; fronte = null; minimo = 0;
     testo.textContent = '';
     pagine = null; folio.hidden = true; togliEvidenza();
-    document.body.classList.remove('barra-via');
+    document.body.classList.remove('barra-via', 'copertina-sotto', 'copertina-sopra');
   }
 
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';

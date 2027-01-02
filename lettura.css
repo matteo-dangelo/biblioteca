@@ -32,7 +32,7 @@ body.barra-via .barra { transform: translateY(calc(-100% - 14px)); }
 .nastro {
   position: sticky; z-index: 5; top: 54px; display: block; margin: -4px 9px -70px auto;
   filter: drop-shadow(1px 2px 2px rgba(60,35,10,0.4));
-  transition: top 0.26s cubic-bezier(0.3, 0, 0.2, 1);
+  transition: top 0.26s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.2s ease;
 }
 body.barra-via .nastro { top: -6px; }
 
@@ -43,18 +43,23 @@ body.barra-via .nastro { top: -6px; }
   font-family: var(--serif); font-size: calc(1em * var(--scala)); line-height: var(--interlinea);
   font-kerning: normal; font-variant-ligatures: common-ligatures; text-rendering: optimizeLegibility;
 }
-/* L'apertura: la copertina, poi ex libris, frontespizio e indice. La copertina è un'immagine con la sua ombra, appoggiata sulla
-   pagina; le altre stanno sulla carta del libro, scritte come i capitoli: cambiano con la carta, i caratteri e la grandezza. */
-.apertura { padding-top: 22px; display: flex; flex-direction: column; align-items: center; }
+/* L'apertura: la copertina, poi ex libris, frontespizio e indice. La copertina riempie lo schermo da bordo a bordo (misure e
+   disegno: copri() in lettura.js, copertina.js); le altre stanno sulla carta del libro, scritte come i capitoli: cambiano con la
+   carta, i caratteri e la grandezza. */
+.apertura { display: flex; flex-direction: column; align-items: center; }
 .foglio { position: relative; box-sizing: border-box; flex: none; width: 100%; margin: 0; padding: 0; }
-.foglio.copertina {
-  width: min(100% + var(--margine), 470px); max-width: none; overflow: hidden;
-  border-radius: 2px 5px 5px 2px; box-shadow: 0 2px 3px rgba(0,0,0,0.4), 0 10px 24px rgba(0,0,0,0.34);
-}
-.foglio img {
-  display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+.foglio.copertina { height: 100vh; overflow: hidden; background: var(--copertina-tinta, #6B6257); box-shadow: 0 3px 5px rgba(0,0,0,0.35), 0 10px 22px rgba(0,0,0,0.28); }
+html[data-u="a"] { --copertina-tinta: #BDB6A6; }
+html[data-u="h"] { --copertina-tinta: #12402F; }
+html[data-u="f"] { --copertina-tinta: #1F55A0; }
+.copertina img, .copertina canvas {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
+.copertina img { object-fit: contain; opacity: 0; }
+.copertina.ripiego img { opacity: 1; }              /* se non si riesce ad adattarla: intera, sulla tinta del suo materiale */
+.copertina canvas { animation: compare 0.22s ease both; }
+body.copertina-sotto .folio, body.copertina-sopra .nastro { opacity: 0; }
 .foglio .pag { position: absolute; top: 0; left: 0; width: 0; height: 0; }
 .ex-libris, .frontespizio {
   min-height: min(66vh, 34em); padding: 2.6em 0;
@@ -153,7 +158,7 @@ body.barra-via .nastro { top: -6px; }
   padding: 20px 0 calc(6px + env(safe-area-inset-bottom, 0px)); text-align: center;
   background: linear-gradient(to bottom, transparent 0, var(--carta) 19px);
   font-family: var(--sans); font-weight: 600; font-size: 11.5px; line-height: 16px; letter-spacing: 0.06em; color: var(--inchiostro2);
-  pointer-events: none; white-space: nowrap;
+  pointer-events: none; white-space: nowrap; transition: opacity 0.2s ease;
 }
 
 /* ------------------------------------------------------------ pannelli */
